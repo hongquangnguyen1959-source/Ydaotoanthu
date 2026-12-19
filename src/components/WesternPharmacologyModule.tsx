@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { WESTERN_DRUGS_DATABASE, WesternDrug } from '../data/westernDrugs';
 import {
   Pill,
@@ -13,11 +13,27 @@ import {
   Grid,
   ListFilter,
   Zap,
-  Building2
+  Building2,
+  Plus,
+  Check,
+  ArrowRight
 } from 'lucide-react';
 import { HerbDrugInteractionAlert } from './HerbDrugInteractionAlert';
+import { addDrugToPrescriptionDraft } from '../utils/clinicalStorage';
 
-export const WesternPharmacologyModule: React.FC = () => {
+interface WesternPharmacologyModuleProps {
+  initialSearch?: string;
+  initialEntityId?: string;
+  deepLinkNonce?: number;
+  onOpenPrescriptionStudio?: () => void;
+}
+
+export const WesternPharmacologyModule: React.FC<WesternPharmacologyModuleProps> = ({
+  initialSearch,
+  initialEntityId,
+  deepLinkNonce,
+  onOpenPrescriptionStudio
+}) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [selectedLetter, setSelectedLetter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -26,6 +42,37 @@ export const WesternPharmacologyModule: React.FC = () => {
   const [aiAnswer, setAiAnswer] = useState<string | null>(null);
   const [isAsking, setIsAsking] = useState(false);
   const [viewMode, setViewMode] = useState<'DICTIONARY' | 'CARDS'>('DICTIONARY');
+  const [addedDrugId, setAddedDrugId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!deepLinkNonce) return;
+    setSelectedCategory('ALL');
+    setSelectedLetter('ALL');
+    if (initialEntityId) {
+      const found = WESTERN_DRUGS_DATABASE.find((d) => d.id === initialEntityId);
+      if (found) {
+        setSelectedDrug(found);
+        setSearchQuery(found.activeIngredient);
+        setAiAnswer(null);
+        setPharmacistQuestion('');
+        return;
+      }
+    }
+    if (initialSearch) {
+      setSearchQuery(initialSearch);
+    }
+  }, [initialSearch, initialEntityId, deepLinkNonce]);
+
+  const handleAddDrugToInteractionCheck = (drug: WesternDrug) => {
+    addDrugToPrescriptionDraft({
+      name: drug.commonBrandNames[0] || drug.activeIngredient,
+      activeIngredient: drug.activeIngredient,
+      group: drug.groupName,
+      dosage: drug.standardDosage
+    });
+    setAddedDrugId(drug.id);
+    setTimeout(() => setAddedDrugId((prev) => (prev === drug.id ? null : prev)), 3000);
+  };
 
   const alphabetList = ['ALL', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Z'];
 
@@ -180,16 +227,51 @@ export const WesternPharmacologyModule: React.FC = () => {
             ))}
           </div>
         </div>
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setSelectedDrug(null);
-          }}
-          className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold cursor-pointer shrink-0"
-        >
-          Đóng
-        </button>
+        <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleAddDrugToInteractionCheck(drug);
+            }}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#0F3D2E] hover:bg-[#15523E] text-white text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap"
+          >
+            {addedDrugId === drug.id ? (
+              <>
+                <Check className="w-4 h-4 text-amber-300" />
+                <span>Đã thêm đối chiếu</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4" />
+                <span>Kiểm tra tương tác</span>
+              </>
+            )}
+          </button>
+          {addedDrugId === drug.id && onOpenPrescriptionStudio && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenPrescriptionStudio();
+              }}
+              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <span>Mở Trạm Kê Đơn</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedDrug(null);
+            }}
+            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold cursor-pointer shrink-0"
+          >
+            Đóng
+          </button>
+        </div>
       </div>
 
       {/* Indications */}

@@ -14,6 +14,7 @@ import { WESTERN_DRUGS_DATABASE, WesternDrug } from '../data/westernDrugs';
 import { WESTERN_DISEASES, WesternDisease } from '../data/westernDiseases';
 import { TCM_SYNDROMES, TcmSyndrome } from '../data/tcmSyndromes';
 import { MEDICAL_BOOKS, MedicalBook } from '../data/medicalBooks';
+import { JIA_YI_JING_349_POINTS } from '../data/jiaYiJingData';
 import { PatientInfo, Vitals, Symptoms, FourExaminations, DiagnosisResult } from '../types';
 
 export interface MatchedMedicalKnowledge {
@@ -2805,9 +2806,20 @@ export interface GlobalSearchItem {
   id: string;
   title: string;
   subtitle: string;
-  category: 'Bệnh Lý & Phác Đồ' | 'Kỳ Huyệt Đổng Thị' | 'Kỳ Huyệt WHO' | 'Thuốc Tây Y' | 'Dược Điển Đông-Nam Y' | 'Sách Y Điển';
-  targetTab: 'symptom' | 'diagnose' | 'pharmacology' | 'library' | 'acupuncture' | 'herbal' | 'physiology' | 'chat';
+  category:
+    | 'Bệnh Lý & Phác Đồ'
+    | 'Kỳ Huyệt Đổng Thị'
+    | 'Kỳ Huyệt WHO'
+    | 'Giáp Ất Kinh (349 Huyệt)'
+    | 'Thuốc Tây Y'
+    | 'Dược Điển Đông-Nam Y'
+    | 'Sinh Lý & Bệnh Học'
+    | 'Sách Y Điển';
+  targetTab: 'symptom' | 'diagnose' | 'pharmacology' | 'library' | 'acupuncture' | 'herbal' | 'physiology' | 'chat' | 'prescription';
   chatPrompt: string;
+  searchTerm?: string;
+  subTab?: string;
+  entityId?: string;
 }
 
 export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
@@ -2817,6 +2829,7 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
   const results: GlobalSearchItem[] = [];
 
   // 1. Search Tung Points
+  let tungCount = 0;
   for (const pt of TUNG_POINTS) {
     const codeNorm = pt.code.toLowerCase();
     const nameNorm = normalizeVi(pt.name);
@@ -2828,13 +2841,41 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
         subtitle: `${pt.zone} · Chủ trị: ${pt.indications.slice(0, 3).join(', ')}`,
         category: 'Kỳ Huyệt Đổng Thị',
         targetTab: 'acupuncture',
+        subTab: 'catalog',
+        searchTerm: pt.code,
+        entityId: pt.id,
         chatPrompt: `Vị trí giải phẫu, chủ trị và cách châm huyệt ${pt.name} (${pt.code})?`
       });
-      if (results.length >= 4) break;
+      if (++tungCount >= 3) break;
     }
   }
 
-  // 2. Search WHO Extra Points
+  // 2. Search Jia Yi Jing 349 Points
+  let jyjCount = 0;
+  for (const jp of JIA_YI_JING_349_POINTS) {
+    if (
+      normalizeVi(jp.vietnameseName).includes(q) ||
+      jp.code.toLowerCase().includes(q) ||
+      normalizeVi(jp.meridianName).includes(q) ||
+      normalizeVi(jp.indications.join(' ')).includes(q)
+    ) {
+      results.push({
+        id: `jyj-${jp.code}`,
+        title: `Huyệt ${jp.vietnameseName} (${jp.code})`,
+        subtitle: `Giáp Ất Kinh · ${jp.meridianName} · ${jp.regionLabel}`,
+        category: 'Giáp Ất Kinh (349 Huyệt)',
+        targetTab: 'acupuncture',
+        subTab: 'jiayijing',
+        searchTerm: jp.vietnameseName,
+        entityId: jp.code,
+        chatPrompt: `Theo Châm Cứu Giáp Ất Kinh (Hoàng Phủ Mật), vị trí giải phẫu, công năng và cách châm huyệt ${jp.vietnameseName} (${jp.code} - ${jp.meridianName})?`
+      });
+      if (++jyjCount >= 3) break;
+    }
+  }
+
+  // 3. Search WHO Extra Points
+  let whoCount = 0;
   for (const wp of WHO_EXTRA_POINTS) {
     if (normalizeVi(wp.name).includes(q) || wp.code.toLowerCase().includes(q) || normalizeVi(wp.indications.join(' ')).includes(q)) {
       results.push({
@@ -2843,13 +2884,17 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
         subtitle: `${wp.region} · ${wp.indications.slice(0, 3).join(', ')}`,
         category: 'Kỳ Huyệt WHO',
         targetTab: 'acupuncture',
+        subTab: 'who_extra',
+        searchTerm: wp.name,
+        entityId: wp.id,
         chatPrompt: `Vị trí giải phẫu, công năng và cách châm kỳ huyệt ${wp.name} (${wp.code})?`
       });
-      if (results.length >= 6) break;
+      if (++whoCount >= 2) break;
     }
   }
 
-  // 3. Search Tung Clinical Formulas / Diseases
+  // 4. Search Tung Clinical Formulas / Diseases
+  let fmCount = 0;
   for (const fm of TUNG_FORMULAS) {
     if (normalizeVi(fm.diseaseName).includes(q) || normalizeVi(fm.category).includes(q)) {
       results.push({
@@ -2857,14 +2902,18 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
         title: `Phác đồ: ${fm.diseaseName}`,
         subtitle: `Chuyên khoa: ${fm.category} · Huyệt chính: ${fm.mainPoints.slice(0, 3).join(', ')}`,
         category: 'Bệnh Lý & Phác Đồ',
-        targetTab: 'chat',
+        targetTab: 'acupuncture',
+        subTab: 'formulas',
+        searchTerm: fm.diseaseName,
+        entityId: fm.id,
         chatPrompt: `Bệnh ${fm.diseaseName} là gì? Nguyên nhân, các giai đoạn và phác đồ điều trị Đông - Tây Y kết hợp Kỳ huyệt Đổng Thị?`
       });
-      if (results.length >= 9) break;
+      if (++fmCount >= 2) break;
     }
   }
 
-  // 4. Search Western Drugs
+  // 5. Search Western Drugs
+  let drugCount = 0;
   for (const d of WESTERN_DRUGS_DATABASE) {
     if (
       normalizeVi(d.activeIngredient).includes(q) ||
@@ -2877,16 +2926,20 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
         subtitle: `${d.groupName} · Liều: ${d.standardDosage}`,
         category: 'Thuốc Tây Y',
         targetTab: 'pharmacology',
+        searchTerm: d.activeIngredient,
+        entityId: d.id,
         chatPrompt: `Cơ chế dược lý, chỉ định, liều dùng chuẩn và chống chỉ định của thuốc ${d.activeIngredient} (${d.commonBrandNames[0]})?`
       });
-      if (results.length >= 12) break;
+      if (++drugCount >= 3) break;
     }
   }
 
-  // 5. Search Eastern/Southern Herbs
+  // 6. Search Eastern/Southern Herbs
+  let herbCount = 0;
   for (const h of HERBAL_MATERIA) {
     if (
       normalizeVi(h.vietnameseName).includes(q) ||
+      normalizeVi(h.pinyinName).includes(q) ||
       normalizeVi(h.botanicalName).includes(q) ||
       normalizeVi(h.clinicalIndications.join(' ')).includes(q)
     ) {
@@ -2896,13 +2949,39 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
         subtitle: `${h.category} · Liều: ${h.dosageGram}`,
         category: 'Dược Điển Đông-Nam Y',
         targetTab: 'herbal',
+        searchTerm: h.vietnameseName,
+        entityId: h.id,
         chatPrompt: `Tính vị quy kinh, công năng, chủ trị, liều lượng và hoạt chất dược lý của vị thuốc ${h.vietnameseName}?`
       });
-      if (results.length >= 15) break;
+      if (++herbCount >= 3) break;
     }
   }
 
-  // 6. Search Medical Books
+  // 7. Search Western Diseases (Guyton & Nutrition)
+  let disCount = 0;
+  for (const ds of WESTERN_DISEASES) {
+    if (
+      normalizeVi(ds.nameVi).includes(q) ||
+      normalizeVi(ds.nameEn).includes(q) ||
+      ds.icd10.toLowerCase().includes(q)
+    ) {
+      results.push({
+        id: `dis-${ds.id}`,
+        title: `${ds.nameVi} (ICD-10: ${ds.icd10})`,
+        subtitle: `${ds.nameEn} · ${ds.tcmSyndromeCorrespondence.split('/')[0]}`,
+        category: 'Sinh Lý & Bệnh Học',
+        targetTab: 'physiology',
+        subTab: 'diseases',
+        searchTerm: ds.nameVi,
+        entityId: ds.id,
+        chatPrompt: `Cơ chế sinh lý bệnh theo Guyton & Hall, phác đồ dinh dưỡng và đối chiếu Đông Y cho bệnh ${ds.nameVi} (${ds.icd10})?`
+      });
+      if (++disCount >= 2) break;
+    }
+  }
+
+  // 8. Search Medical Books
+  let bookCount = 0;
   for (const b of MEDICAL_BOOKS) {
     if (normalizeVi(b.title).includes(q) || normalizeVi(b.author).includes(q)) {
       results.push({
@@ -2911,13 +2990,15 @@ export function searchGlobalMedicalIndex(rawQuery: string): GlobalSearchItem[] {
         subtitle: `Tác giả: ${b.author} · ${b.categoryLabel}`,
         category: 'Sách Y Điển',
         targetTab: 'library',
+        searchTerm: b.title,
+        entityId: b.id,
         chatPrompt: `Tóm tắt các học thuyết cốt lõi và giá trị ứng dụng lâm sàng của sách "${b.title}" (${b.author})?`
       });
-      if (results.length >= 18) break;
+      if (++bookCount >= 2) break;
     }
   }
 
-  return results.slice(0, 12);
+  return results.slice(0, 14);
 }
 
 export function getSuggestedFollowUpQuestions(query: string): string[] {

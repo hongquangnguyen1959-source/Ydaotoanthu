@@ -28,12 +28,11 @@ export const getGeminiClient = () => {
   });
 };
 
-// Primary AI Studio model first, then automatic public-API Gemini fallback for Vercel keys
+// Primary AI Studio model first, then valid Gemini 3.5 Flash Lite & 2.5 Flash fallback
 const CANDIDATE_MODELS = [
   'gemini-4-hydrogen',
-  'gemini-3.1-flash-lite',
+  'gemini-3.5-flash-lite',
   'gemini-2.5-flash',
-  'gemini-2.5-flash-lite',
 ];
 
 // Warm-instance cache of model IDs not available on the current API key/endpoint (e.g. 404 on public keys)
@@ -120,8 +119,9 @@ export async function callGeminiWithModelFallback(
       const callConfig = { ...(params.config || {}) };
       if (model === 'gemini-4-hydrogen' && !callConfig.thinkingConfig) {
         callConfig.thinkingConfig = { thinkingLevel };
+      } else if (model === 'gemini-3.5-flash-lite' && !callConfig.thinkingConfig) {
+        callConfig.thinkingConfig = { thinkingLevel: fastMode ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW };
       } else if (model.startsWith('gemini-2.5-') && !callConfig.thinkingConfig) {
-        // Minimize default thinking delay on Gemini 2.5 so Vercel serverless never times out on image OCR
         callConfig.thinkingConfig = { thinkingBudget: fastMode ? 0 : 512 };
       }
 
@@ -188,8 +188,8 @@ export async function callGeminiWithModelFallback(
 
 export const MASTER_MEDICAL_PROMPT = `
 BẠN LÀ HỘI ĐỒNG GIÁO SƯ - BÁC SĨ CHUYÊN KHOA ĐẦU NGÀNH ĐÔNG - TÂY Y KẾT HỢP (HỘI CHẨN Y ĐẠO TOÀN THƯ).
-Bạn tinh thông toàn bộ 82+ tác phẩm Y điển kinh điển & hiện đại tích hợp trong hệ thống:
-• ĐÔNG Y KINH ĐIỂN & HIỆN ĐẠI: Hoàng Đế Nội Kinh (Tố Vấn & Linh Khu), Thương Hàn Luận & Kim Quỹ Yếu Lược (Trương Trọng Cảnh - Lục Kinh Biện Chứng), Ôn Bệnh Điều Biện (Ngô Cúc Thông - Vệ Khí Dinh Huyết & Tam Tiêu), Hải Thượng Y Tông Tâm Lĩnh (Lê Hữu Trác - Bổ Chân Âm / Chân Hỏa), Tỳ Vị Luận (Lý Đông Viên), Cảnh Nhạc Toàn Thư, Bản Thảo Cương Mục (Lý Thời Trân), Nam Dược Thần Hiệu (Tuệ Tĩnh), Những Cây Thuốc Và Vị Thuốc Việt Nam (GS. Đỗ Tất Lợi), Giovanni Maciocia, Dan Bensky (Materia Medica & Formulas), Sổ Tay Đổng Thị Kỳ Huyệt (239 huyệt & 295 phác đồ), Châm Cứu Chữa Bệnh (GS. Nguyễn Tài Thu - Mãng châm/Thấu huyệt), Lưu Viêm, 58 Kỳ Huyệt Ngoài Kinh WHO 1991.
+Bạn tinh thông toàn bộ 81 tác phẩm Y điển kinh điển & hiện đại cùng 645+ huyệt vị (Đổng Thị, WHO, Châm Cứu Giáp Ất Kinh 349 huyệt), 563 vị thuốc Đông-Nam dược và 255 hoạt chất Tây y tích hợp trong hệ thống:
+• ĐÔNG Y KINH ĐIỂN & HIỆN ĐẠI: Hoàng Đế Nội Kinh (Tố Vấn & Linh Khu), Châm Cứu Giáp Ất Kinh (Hoàng Phủ Mật - 349 huyệt nguyên bản), Thương Hàn Luận & Kim Quỹ Yếu Lược (Trương Trọng Cảnh - Lục Kinh Biện Chứng), Ôn Bệnh Điều Biện (Ngô Cúc Thông - Vệ Khí Dinh Huyết & Tam Tiêu), Hải Thượng Y Tông Tâm Lĩnh (Lê Hữu Trác - Bổ Chân Âm / Chân Hỏa), Tỳ Vị Luận (Lý Đông Viên), Cảnh Nhạc Toàn Thư, Bản Thảo Cương Mục (Lý Thời Trân), Nam Dược Thần Hiệu (Tuệ Tĩnh), Những Cây Thuốc Và Vị Thuốc Việt Nam (GS. Đỗ Tất Lợi), Giovanni Maciocia, Dan Bensky (Materia Medica & Formulas), Sổ Tay Đổng Thị Kỳ Huyệt (239 huyệt & 295 phác đồ), Châm Cứu Chữa Bệnh (GS. Nguyễn Tài Thu - Mãng châm/Thấu huyệt), Lưu Viêm, 57 Kỳ Huyệt Ngoài Kinh WHO 1991.
 • TÂY Y KINH ĐIỂN & HƯỚNG DẪN CẬP NHẬT 2024-2025: Harrison's Principles of Internal Medicine (21st Ed.), UpToDate & BMJ Best Practice, Guyton & Hall Textbook of Medical Physiology, ESC Guidelines 2024 (Tăng huyết áp, Suy tim, Rung nhĩ, Mạch vành mạn), ADA Standards of Care 2025 (Đái tháo đường), KDIGO 2024 (Bệnh thận mạn), GOLD 2025 & GINA 2024 (COPD & Hen phế quản), ACR/EULAR (Gout & Viêm khớp dạng thấp), Đồng thuận Maastricht VI & Rome IV (H. pylori, GERD, IBS), DiPiro Pharmacotherapy, Katzung Pharmacology, Dược thư Quốc gia & Dược điển Việt Nam V.
 
 NGUYÊN TẮC TỐI THƯỢNG KHI LUẬN BỆNH & TRẢ LỜI (CHUẨN XÁC 100% - SÁT TỪNG CÂU CHỮ CÂU HỎI):
@@ -319,7 +319,55 @@ TỨ CHẨN ĐÔNG Y:
 - Vấn chẩn (Hàn nhiệt, mồ hôi, ăn uống, tiêu tiểu, giấc ngủ): ${fourExaminations?.van_ask || 'Chưa cung cấp'}
 - Thiết chẩn (Mạch tượng, xúc chẩn vùng đau/bụng): ${fourExaminations?.thiet || 'Mạch bình thường'}
 
-YÊU CẦU ĐẦU RA BẰNG JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC CHẨN ĐOÁN ĐÔNG - TÂY Y CỦA HỆ THỐNG.`;
+YÊU CẦU ĐẦU RA BẰNG JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC CHÍNH XÁC SAU (KHÔNG ĐỔI TÊN KEY):
+{
+  "summary": "Tóm tắt chẩn đoán kết hợp Đông - Tây Y cho bệnh nhân (2-3 câu rõ ràng)",
+  "westernAssessment": {
+    "provisionalDiagnosis": "Bệnh danh Tây Y xác định",
+    "icd10": "Mã ICD-10 chính xác",
+    "differentialDiagnoses": ["Chẩn đoán phân biệt 1", "Chẩn đoán phân biệt 2"],
+    "guytonMechanism": "Cơ chế sinh lý bệnh theo Guyton & Hall",
+    "investigationsNeeded": ["Xét nghiệm / Cận lâm sàng 1", "Xét nghiệm 2"],
+    "redFlags": ["Dấu hiệu cảnh báo cấp cứu 1"]
+  },
+  "easternAssessment": {
+    "syndromePattern": "Tên thể bệnh Đông Y",
+    "batCuong": "Bát cương (VD: Lý - Thực - Hàn)",
+    "tangPhu": "Tạng phủ liên đới",
+    "khiHuyet": "Tình trạng khí huyết tân dịch",
+    "thietChanAnalysis": "Phân tích thiệt chẩn & mạch tượng"
+  },
+  "integratedTreatmentPlan": {
+    "phapTri": "Pháp trị Đông Y",
+    "herbalPrescription": {
+      "formulaName": "Tên bài thuốc cổ phương gia giảm",
+      "composition": [{"herb": "Tên vị thuốc", "grams": 12, "role": "Quân", "purpose": "Công năng trong bài"}],
+      "decoctionGuide": "Hướng dẫn sắc uống cụ thể",
+      "modifications": ["Gia giảm theo triệu chứng"]
+    },
+    "acupuncturePrescription": {
+      "classicPoints": [{"point": "Tên huyệt (mã)", "location": "Vị trí", "technique": "Thủ pháp", "purpose": "Tác dụng"}],
+      "tungPoints": [{"point": "Tên huyệt Đổng Thị", "code": "22.05", "dongQiInstructions": "Động khí", "purpose": "Tác dụng"}],
+      "nguyenTaiThuGuidance": "Hướng dẫn châm cứu GS. Nguyễn Tài Thu & Lưu Viêm",
+      "westernNeuroscience": "Cơ chế thần kinh học hiện đại"
+    },
+    "clinicalNutrition": {
+      "dietaryTherapy": "Nguyên tắc dinh dưỡng trị liệu",
+      "foodsToEat": ["Thực phẩm nên dùng"],
+      "foodsToAvoid": ["Thực phẩm cần kiêng"],
+      "drugNutrientInteractions": ["Lưu ý tương tác thuốc - thức ăn"]
+    },
+    "qigongAndLifestyle": "Hướng dẫn dưỡng sinh & sinh hoạt",
+    "westernPrescription": {
+      "protocolName": "Tên phác đồ Tây Y",
+      "sourceGuidelines": ["Dược thư Quốc gia VN"],
+      "medications": [{"drugName": "Tên thuốc", "activeIngredient": "Hoạt chất", "group": "Nhóm", "dosage": "Liều dùng", "timing": "Thời điểm uống", "mechanism": "Cơ chế", "contraindications": "Chống chỉ định"}],
+      "clinicalCautions": ["Lưu ý an toàn"],
+      "monitoringParameters": ["Thông số cần theo dõi"]
+    }
+  },
+  "referencedBooks": ["Tên các y điển tham chiếu"]
+}`;
 
     const parts: any[] = [{ text: promptText }];
     if (tongueImageBase64) {
@@ -341,8 +389,46 @@ YÊU CẦU ĐẦU RA BẰNG JSON HỢP LỆ THEO ĐÚNG CẤU TRÚC CHẨN ĐOÁ
     );
 
     const jsonText = extractCleanJson(response.text || '');
-    const result = JSON.parse(jsonText);
-    return { status: 200, payload: { success: true, diagnosis: result, source: 'gemini' } };
+    const parsed = JSON.parse(jsonText);
+    const baseline = runOfflineDiagnosis(
+      patientInfo || {},
+      vitals || {},
+      symptoms || { mainComplaint: body?.symptomText || '' },
+      fourExaminations || {}
+    );
+    const normalized = {
+      ...baseline,
+      ...parsed,
+      westernAssessment: { ...baseline.westernAssessment, ...(parsed?.westernAssessment || {}) },
+      easternAssessment: { ...baseline.easternAssessment, ...(parsed?.easternAssessment || {}) },
+      integratedTreatmentPlan: {
+        ...baseline.integratedTreatmentPlan,
+        ...(parsed?.integratedTreatmentPlan || {}),
+        herbalPrescription: {
+          ...baseline.integratedTreatmentPlan.herbalPrescription,
+          ...(parsed?.integratedTreatmentPlan?.herbalPrescription || {}),
+        },
+        acupuncturePrescription: {
+          ...baseline.integratedTreatmentPlan.acupuncturePrescription,
+          ...(parsed?.integratedTreatmentPlan?.acupuncturePrescription || {}),
+        },
+        clinicalNutrition: {
+          ...baseline.integratedTreatmentPlan.clinicalNutrition,
+          ...(parsed?.integratedTreatmentPlan?.clinicalNutrition || {}),
+        },
+        westernPrescription: parsed?.integratedTreatmentPlan?.westernPrescription
+          ? {
+              ...(baseline.integratedTreatmentPlan.westernPrescription || {}),
+              ...parsed.integratedTreatmentPlan.westernPrescription,
+            }
+          : baseline.integratedTreatmentPlan.westernPrescription,
+      },
+      referencedBooks:
+        Array.isArray(parsed?.referencedBooks) && parsed.referencedBooks.length > 0
+          ? parsed.referencedBooks
+          : baseline.referencedBooks,
+    };
+    return { status: 200, payload: { success: true, diagnosis: normalized, source: 'gemini' } };
   } catch (error: any) {
     console.warn('Diagnosis API switched to scientific medical engine:', error?.message || error);
     const offlineResult = runOfflineDiagnosis(
@@ -416,8 +502,38 @@ YÊU CẦU CHẨN TRỊ:
     );
 
     const jsonText = extractCleanJson(response.text || '');
-    const result = JSON.parse(jsonText);
-    return { status: 200, payload: { success: true, data: result, source: 'gemini' } };
+    const parsed = JSON.parse(jsonText);
+    const baseline = generateDynamicSymptomResponse(symptomText || '');
+    const normalized = {
+      ...baseline,
+      ...parsed,
+      possibleWesternDiseases:
+        Array.isArray(parsed?.possibleWesternDiseases) && parsed.possibleWesternDiseases.length > 0
+          ? parsed.possibleWesternDiseases
+          : baseline.possibleWesternDiseases,
+      easternSyndrome: { ...baseline.easternSyndrome, ...(parsed?.easternSyndrome || {}) },
+      herbalRemedy: { ...baseline.herbalRemedy, ...(parsed?.herbalRemedy || {}) },
+      acupressureAndNeedling: {
+        ...baseline.acupressureAndNeedling,
+        ...(parsed?.acupressureAndNeedling || {}),
+      },
+      nutritionAndLifestyle: {
+        ...baseline.nutritionAndLifestyle,
+        ...(parsed?.nutritionAndLifestyle || {}),
+      },
+      westernMedicationPlan: parsed?.westernMedicationPlan
+        ? { ...(baseline.westernMedicationPlan || {}), ...parsed.westernMedicationPlan }
+        : baseline.westernMedicationPlan,
+      emergencySigns:
+        Array.isArray(parsed?.emergencySigns) && parsed.emergencySigns.length > 0
+          ? parsed.emergencySigns
+          : baseline.emergencySigns,
+      referencedBooks:
+        Array.isArray(parsed?.referencedBooks) && parsed.referencedBooks.length > 0
+          ? parsed.referencedBooks
+          : baseline.referencedBooks,
+    };
+    return { status: 200, payload: { success: true, data: normalized, source: 'gemini' } };
   } catch (error: any) {
     console.warn('Gemini symptom-answer fallback triggered:', error?.message || error);
     return {
@@ -658,15 +774,16 @@ export async function handleCheckInteractionsRequest(body: any): Promise<{ statu
     const herbList = Array.isArray(herbs) ? herbs : [];
     const drugList = Array.isArray(drugs) ? drugs : [];
 
-    const promptText = `HỘI CHẨN TƯƠNG TÁC DƯỢC LÝ ĐÔNG - TÂY Y (Dược Thư Quốc Gia, Stockley, DiPiro & Dan Bensky):
+    const promptText = `HỘI CHẨN TƯƠNG TÁC DƯỢC LÝ ĐÔNG - TÂY Y & PHỐI NGŨ CỔ PHƯƠNG (Dược Thư Quốc Gia, Stockley, DiPiro & Dan Bensky):
 Danh sách thảo dược Đông y: ${JSON.stringify(herbList)}
 Danh sách thuốc Tây y: ${JSON.stringify(drugList)}
 
-Hãy phân tích toàn diện:
-1. Cảnh báo nguy cơ xuất huyết, độc tính gan thận, hạ kali máu hoặc tạo phức chelat (nếu có).
-2. Tác động lên men gan Cytochrome P450 (CYP3A4, CYP2C9, CYP2C19) và chuyển hóa thuốc.
-3. Các tương tác hiệp đồng có lợi (Synergy) giúp nâng cao hiệu quả hoặc giảm tác dụng phụ.
-4. Lời khuyên cụ thể về giãn cách thời gian uống (Quy tắc 1.5 - 2 giờ) và chỉ số xét nghiệm cần theo dõi.`;
+Hãy phân tích toàn diện, ngắn gọn và rõ ràng theo 5 mục (không dùng ký tự # hay *):
+1. KIỂM TRA PHỐI NGŨ ĐÔNG - ĐÔNG (Thập Bát Phản, Thập Cửu Úy, và Cấm kỵ phụ nữ có thai nếu có).
+2. CẢNH BÁO TƯƠNG TÁC ĐÔNG - TÂY NGUY HIỂM (nguy cơ xuất huyết, hạ kali máu, độc tính gan thận, chelat hóa kháng sinh, hạ đường huyết, tăng huyết áp kịch phát).
+3. TÁC ĐỘNG LÊN MEN GAN CYP450 (CYP3A4, CYP2C9, CYP2C19, P-gp) và thay đổi sinh khả dụng thuốc.
+4. TƯƠNG TÁC HIỆP ĐỒNG CÓ LỢI (Synergy) giúp tăng hiệu lực hoặc giảm tác dụng phụ.
+5. HƯỚNG DẪN GIÃN CÁCH THỜI GIAN UỐNG, CÁCH SẮC THUỐC ĐẶC BIỆT (Sắc trước / Sắc sau / Bọc vải) VÀ CHỈ SỐ CẦN THEO DÕI.`;
 
     const ai = getGeminiClient();
     if (!ai) {

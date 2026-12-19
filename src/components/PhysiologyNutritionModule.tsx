@@ -1,10 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { WESTERN_DISEASES, WesternDisease } from '../data/westernDiseases';
-import { Activity, Apple, BookOpen, AlertOctagon, Search } from 'lucide-react';
+import { Activity, Apple, BookOpen, AlertOctagon, Search, Calculator, Sparkles, Clock } from 'lucide-react';
+import { ClinicalToolsSuite } from './ClinicalToolsSuite';
 
-export const PhysiologyNutritionModule: React.FC = () => {
+interface PhysiologyNutritionModuleProps {
+  initialSearch?: string;
+  initialEntityId?: string;
+  deepLinkNonce?: number;
+}
+
+export const PhysiologyNutritionModule: React.FC<PhysiologyNutritionModuleProps> = ({
+  initialSearch,
+  initialEntityId,
+  deepLinkNonce
+}) => {
+  const [subView, setSubView] = useState<'physiology' | 'calculators' | 'constitution' | 'clock'>('physiology');
   const [selectedDisease, setSelectedDisease] = useState<WesternDisease | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (!deepLinkNonce) return;
+    setSubView('physiology');
+    if (initialEntityId) {
+      const found = WESTERN_DISEASES.find((d) => d.id === initialEntityId);
+      if (found) {
+        setSelectedDisease(found);
+        setSearchQuery(found.nameVi);
+        return;
+      }
+    }
+    if (initialSearch) {
+      setSearchQuery(initialSearch);
+    }
+  }, [initialSearch, initialEntityId, deepLinkNonce]);
 
   const handleSelectDisease = (d: WesternDisease) => {
     setSelectedDisease((prev) => (prev?.id === d.id ? null : d));
@@ -22,18 +50,73 @@ export const PhysiologyNutritionModule: React.FC = () => {
   });
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+      {/* Top Sub-Tab Switcher */}
+      <div className="bg-white rounded-2xl border border-stone-200 p-2 flex flex-wrap gap-1.5 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setSubView('physiology')}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            subView === 'physiology'
+              ? 'bg-[#0F3D2E] text-white shadow-xs'
+              : 'text-stone-700 hover:bg-stone-100'
+          }`}
+        >
+          <Activity className="w-4 h-4 shrink-0" />
+          <span>1. Sinh Lý &amp; Dinh Dưỡng ({WESTERN_DISEASES.length} Bệnh)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubView('calculators')}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            subView === 'calculators'
+              ? 'bg-[#0F3D2E] text-white shadow-xs'
+              : 'text-stone-700 hover:bg-stone-100'
+          }`}
+        >
+          <Calculator className="w-4 h-4 shrink-0" />
+          <span>2. Công Cụ Lâm Sàng (eGFR, BMI, Liều Nhi, HA)</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubView('constitution')}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            subView === 'constitution'
+              ? 'bg-[#0F3D2E] text-white shadow-xs'
+              : 'text-stone-700 hover:bg-stone-100'
+          }`}
+        >
+          <Sparkles className="w-4 h-4 shrink-0" />
+          <span>3. Trắc Nghiệm 9 Thể Chất Đông Y</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setSubView('clock')}
+          className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+            subView === 'clock'
+              ? 'bg-[#0F3D2E] text-white shadow-xs'
+              : 'text-stone-700 hover:bg-stone-100'
+          }`}
+        >
+          <Clock className="w-4 h-4 shrink-0" />
+          <span>4. Đồng Hồ Tý Ngọ Lưu Chú</span>
+        </button>
+      </div>
+
+      {subView !== 'physiology' ? (
+        <ClinicalToolsSuite key={subView} initialTool={subView} />
+      ) : (
+        <div>
       {/* Title */}
-      <div className="mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100 text-cyan-900 text-xs font-bold mb-3 border border-cyan-300 shadow-2xs">
-          <Activity className="w-3.5 h-3.5 text-cyan-700" />
-          <span>Guyton & Hall (15th Ed) • Essentials of Nutrition • Thuật Ngữ Y Khoa</span>
+      <div className="mb-6">
+        <div className="text-xs font-semibold text-cyan-800 mb-2">
+          Guyton &amp; Hall (15th Ed) · Essentials of Nutrition · Thuật Ngữ Y Khoa Song Ngữ
         </div>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-serif tracking-tight">
-          Sinh Lý Học Lâm Sàng & Dinh Dưỡng Trị Liệu Tây Y
+          Sinh Lý Học Lâm Sàng &amp; Dinh Dưỡng Trị Liệu Tây Y
         </h2>
         <p className="text-sm text-slate-600 mt-2 max-w-3xl leading-relaxed">
-          Giải thích cơ chế bệnh học tế bào & nội môi (Homeostasis), đối chiếu thuật ngữ song ngữ Anh - Việt (BS. Nguyễn Thái Duy) và phác đồ dinh dưỡng lâm sàng không dùng thuốc.
+          Giải thích cơ chế bệnh học tế bào &amp; nội môi (Homeostasis), đối chiếu thuật ngữ song ngữ Anh - Việt (BS. Nguyễn Thái Duy) và phác đồ dinh dưỡng lâm sàng không dùng thuốc.
         </p>
       </div>
 
@@ -242,6 +325,8 @@ export const PhysiologyNutritionModule: React.FC = () => {
           )}
         </div>
       </div>
+        </div>
+      )}
     </div>
   );
 };

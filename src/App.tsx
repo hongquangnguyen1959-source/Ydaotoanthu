@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navbar, ActiveTab } from './components/Navbar';
 import { SymptomCheckerModule } from './components/SymptomCheckerModule';
 import { DiagnosisModule } from './components/DiagnosisModule';
@@ -8,13 +8,38 @@ import { HerbalMateriaModule } from './components/HerbalMateriaModule';
 import { PhysiologyNutritionModule } from './components/PhysiologyNutritionModule';
 import { ClinicalChatModule } from './components/ClinicalChatModule';
 import { WesternPharmacologyModule } from './components/WesternPharmacologyModule';
+import { PrescriptionInteractionStudio } from './components/PrescriptionInteractionStudio';
+import { SavedRecordsDrawer } from './components/SavedRecordsDrawer';
 import { DiagnosisResult } from './types';
-import { BookOpen, ShieldAlert, Pill, Compass } from 'lucide-react';
+import { GlobalSearchItem } from './utils/scientificMedicalEngine';
+import { loadSavedRecords, subscribeSavedRecords } from './utils/clinicalStorage';
+import { TUNG_POINTS, TUNG_FORMULAS, WHO_EXTRA_POINTS } from './data/tungPoints';
+import { JIA_YI_JING_349_POINTS } from './data/jiaYiJingData';
+import { HERBAL_MATERIA } from './data/herbalMateria';
+import { WESTERN_DRUGS_DATABASE } from './data/westernDrugs';
+import { MEDICAL_BOOKS } from './data/medicalBooks';
+import { BookOpen, ShieldAlert, Pill, Compass, Scale } from 'lucide-react';
+
+export interface DeepLinkTarget {
+  tab: ActiveTab;
+  searchTerm?: string;
+  subTab?: string;
+  entityId?: string;
+  nonce: number;
+}
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('symptom');
   const [chatContext, setChatContext] = useState<DiagnosisResult | null>(null);
   const [pendingChatQuery, setPendingChatQuery] = useState<string>('');
+  const [deepLink, setDeepLink] = useState<DeepLinkTarget | null>(null);
+  const [isSavedDrawerOpen, setIsSavedDrawerOpen] = useState(false);
+  const [savedCount, setSavedCount] = useState<number>(() => loadSavedRecords().length);
+
+  useEffect(() => {
+    const sync = () => setSavedCount(loadSavedRecords().length);
+    return subscribeSavedRecords(sync);
+  }, []);
 
   const handleOpenChatWithContext = (result: DiagnosisResult) => {
     setChatContext(result);
@@ -31,21 +56,40 @@ export default function App() {
     setActiveTab('chat');
   };
 
+  const handleNavigateSearchResult = (item: GlobalSearchItem) => {
+    setDeepLink({
+      tab: item.targetTab,
+      searchTerm: item.searchTerm || item.title,
+      subTab: item.subTab,
+      entityId: item.entityId,
+      nonce: Date.now()
+    });
+    setActiveTab(item.targetTab);
+  };
+
+  const totalAcupoints =
+    TUNG_POINTS.length + WHO_EXTRA_POINTS.length + JIA_YI_JING_349_POINTS.length;
+
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#F7F6F2] text-stone-900 flex flex-col font-sans selection:bg-[#0F3D2E] selection:text-white">
       {/* Main Navigation & Instant Omnibox */}
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
-        caseCount={4}
+        savedCount={savedCount}
+        onOpenSavedDrawer={() => setIsSavedDrawerOpen(true)}
         onQuickConsult={handleOpenChatWithQuery}
+        onNavigateResult={handleNavigateSearchResult}
       />
 
       {/* Main Dynamic Clinical Viewport */}
       <main className="flex-1 w-full overflow-x-hidden">
         {activeTab === 'symptom' && (
           <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5">
-            <SymptomCheckerModule onOpenChatWithQuery={handleOpenChatWithQuery} />
+            <SymptomCheckerModule
+              onOpenChatWithQuery={handleOpenChatWithQuery}
+              onOpenPrescriptionStudio={() => setActiveTab('prescription')}
+            />
           </div>
         )}
         {activeTab === 'diagnose' && (
@@ -54,11 +98,45 @@ export default function App() {
             onSwitchToSymptomTab={() => setActiveTab('symptom')}
           />
         )}
-        {activeTab === 'pharmacology' && <WesternPharmacologyModule />}
-        {activeTab === 'library' && <BookVaultModule />}
-        {activeTab === 'acupuncture' && <AcupunctureAtlasModule />}
-        {activeTab === 'herbal' && <HerbalMateriaModule />}
-        {activeTab === 'physiology' && <PhysiologyNutritionModule />}
+        {activeTab === 'prescription' && <PrescriptionInteractionStudio />}
+        {activeTab === 'pharmacology' && (
+          <WesternPharmacologyModule
+            initialSearch={deepLink?.tab === 'pharmacology' ? deepLink.searchTerm : undefined}
+            initialEntityId={deepLink?.tab === 'pharmacology' ? deepLink.entityId : undefined}
+            deepLinkNonce={deepLink?.tab === 'pharmacology' ? deepLink.nonce : undefined}
+            onOpenPrescriptionStudio={() => setActiveTab('prescription')}
+          />
+        )}
+        {activeTab === 'library' && (
+          <BookVaultModule
+            initialSearch={deepLink?.tab === 'library' ? deepLink.searchTerm : undefined}
+            initialEntityId={deepLink?.tab === 'library' ? deepLink.entityId : undefined}
+            deepLinkNonce={deepLink?.tab === 'library' ? deepLink.nonce : undefined}
+          />
+        )}
+        {activeTab === 'acupuncture' && (
+          <AcupunctureAtlasModule
+            initialSubTab={deepLink?.tab === 'acupuncture' ? deepLink.subTab : undefined}
+            initialSearch={deepLink?.tab === 'acupuncture' ? deepLink.searchTerm : undefined}
+            initialEntityId={deepLink?.tab === 'acupuncture' ? deepLink.entityId : undefined}
+            deepLinkNonce={deepLink?.tab === 'acupuncture' ? deepLink.nonce : undefined}
+          />
+        )}
+        {activeTab === 'herbal' && (
+          <HerbalMateriaModule
+            initialSearch={deepLink?.tab === 'herbal' ? deepLink.searchTerm : undefined}
+            initialEntityId={deepLink?.tab === 'herbal' ? deepLink.entityId : undefined}
+            deepLinkNonce={deepLink?.tab === 'herbal' ? deepLink.nonce : undefined}
+            onOpenPrescriptionStudio={() => setActiveTab('prescription')}
+          />
+        )}
+        {activeTab === 'physiology' && (
+          <PhysiologyNutritionModule
+            initialSearch={deepLink?.tab === 'physiology' ? deepLink.searchTerm : undefined}
+            initialEntityId={deepLink?.tab === 'physiology' ? deepLink.entityId : undefined}
+            deepLinkNonce={deepLink?.tab === 'physiology' ? deepLink.nonce : undefined}
+          />
+        )}
         {activeTab === 'chat' && (
           <ClinicalChatModule
             initialQuery={pendingChatQuery}
@@ -68,6 +146,12 @@ export default function App() {
         )}
       </main>
 
+      {/* Saved Clinical Records Slide-Over Drawer */}
+      <SavedRecordsDrawer
+        isOpen={isSavedDrawerOpen}
+        onClose={() => setIsSavedDrawerOpen(false)}
+      />
+
       {/* Clean Scientific Medical Footer */}
       <footer className="bg-[#FAF9F5] border-t border-stone-200 text-sm text-stone-700 py-8 px-4 sm:px-6 lg:px-8 mt-10 w-full overflow-x-hidden">
         <div className="max-w-7xl mx-auto space-y-5">
@@ -76,19 +160,27 @@ export default function App() {
               <div className="font-serif font-bold text-base sm:text-lg text-stone-900">
                 Y Đạo Toàn Thư · Hệ Thống Y Học Lâm Sàng Đông – Tây Y Kết Hợp
               </div>
-              <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-2xl leading-relaxed">
-                Tích hợp dữ liệu chuyên khảo từ 65 tác phẩm y điển kinh điển và 4 bộ sách PDF nguyên bản: 239 Kỳ huyệt Đổng Thị, 295 Phác đồ lâm sàng, 58 Kỳ huyệt WHO, Châm cứu GS. Nguyễn Tài Thu và Lưu Viêm, Dược điển Dan Bensky, Nam dược Tuệ Tĩnh và Đỗ Tất Lợi, Dược thư Quốc gia Việt Nam.
+              <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-2xl leading-relaxed tabular-nums">
+                Tích hợp dữ liệu chuyên khảo số hóa từ {MEDICAL_BOOKS.length} tác phẩm y điển kinh điển: {totalAcupoints} huyệt đạo ({TUNG_POINTS.length} Đổng Thị, {WHO_EXTRA_POINTS.length} WHO, {JIA_YI_JING_349_POINTS.length} Giáp Ất Kinh), {TUNG_FORMULAS.length} phác đồ châm cứu, {HERBAL_MATERIA.length} vị thuốc Đông – Nam dược và {WESTERN_DRUGS_DATABASE.length} hoạt chất Tây Y chuẩn Dược thư Quốc gia.
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
+                onClick={() => setActiveTab('prescription')}
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-emerald-800/30 hover:bg-emerald-50/40 text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Scale className="w-4 h-4 text-[#0F3D2E]" />
+                <span>Kê Đơn &amp; Tương Tác</span>
+              </button>
+              <button
+                type="button"
                 onClick={() => setActiveTab('acupuncture')}
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-emerald-800/30 hover:bg-emerald-50/40 text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Compass className="w-4 h-4 text-[#0F3D2E]" />
-                <span>239 Huyệt Đổng Thị</span>
+                <span>{totalAcupoints} Huyệt Đạo</span>
               </button>
               <button
                 type="button"
@@ -96,7 +188,7 @@ export default function App() {
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-emerald-800/30 hover:bg-emerald-50/40 text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <Pill className="w-4 h-4 text-cyan-800" />
-                <span>Thuốc Tây Y A-Z</span>
+                <span>{WESTERN_DRUGS_DATABASE.length} Thuốc Tây Y</span>
               </button>
               <button
                 type="button"
@@ -104,7 +196,7 @@ export default function App() {
                 className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-stone-200 hover:border-emerald-800/30 hover:bg-emerald-50/40 text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <BookOpen className="w-4 h-4 text-[#0F3D2E]" />
-                <span>Kho 65 Sách Y</span>
+                <span>Kho {MEDICAL_BOOKS.length} Sách Y</span>
               </button>
             </div>
           </div>

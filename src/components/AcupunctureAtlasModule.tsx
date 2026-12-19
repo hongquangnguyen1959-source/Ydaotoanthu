@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   TUNG_POINTS,
   TUNG_FORMULAS,
@@ -25,13 +25,29 @@ import {
   Stethoscope,
   Compass,
   FileText,
-  ExternalLink
+  ArrowRight
 } from 'lucide-react';
 import { AcupointVisualDiagram } from './AcupointVisualDiagram';
 import { Human3DMeridianViewer } from './Human3DMeridianViewer';
+import { JiaYiJingExplorer } from './JiaYiJingExplorer';
+import { JIA_YI_JING_349_POINTS } from '../data/jiaYiJingData';
 
-export const AcupunctureAtlasModule: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'meridians3d' | 'catalog' | 'formulas' | 'who_extra' | 'classical' | 'principles'>('meridians3d');
+interface AcupunctureAtlasModuleProps {
+  initialSubTab?: string;
+  initialSearch?: string;
+  initialEntityId?: string;
+  deepLinkNonce?: number;
+}
+
+type AcuSubTab = 'meridians3d' | 'catalog' | 'formulas' | 'who_extra' | 'classical' | 'jiayijing' | 'principles';
+
+export const AcupunctureAtlasModule: React.FC<AcupunctureAtlasModuleProps> = ({
+  initialSubTab,
+  initialSearch,
+  initialEntityId,
+  deepLinkNonce
+}) => {
+  const [activeTab, setActiveTab] = useState<AcuSubTab>('meridians3d');
   const [selectedPoint, setSelectedPoint] = useState<TungPoint | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterZone, setFilterZone] = useState('all');
@@ -49,34 +65,87 @@ export const AcupunctureAtlasModule: React.FC = () => {
   // Classical Protocols states
   const [selectedClassical, setSelectedClassical] = useState<ClassicalProtocol | null>(null);
 
-  // PDF Reader state
-  const pdfBooks = [
+  useEffect(() => {
+    if (!deepLinkNonce) return;
+    if (initialSubTab === 'catalog') {
+      setActiveTab('catalog');
+      setFilterZone('all');
+      if (initialEntityId) {
+        const pt = TUNG_POINTS.find((p) => p.id === initialEntityId);
+        if (pt) {
+          setSelectedPoint(pt);
+          setSearchQuery(pt.vietnameseName);
+          return;
+        }
+      }
+      if (initialSearch) setSearchQuery(initialSearch);
+    } else if (initialSubTab === 'formulas') {
+      setActiveTab('formulas');
+      setSelectedFormulaCategory('all');
+      if (initialEntityId) {
+        const fm = TUNG_FORMULAS.find((f) => f.id === initialEntityId);
+        if (fm) {
+          setSelectedFormula(fm);
+          setFormulaSearch(fm.diseaseName);
+          return;
+        }
+      }
+      if (initialSearch) setFormulaSearch(initialSearch);
+    } else if (initialSubTab === 'who_extra') {
+      setActiveTab('who_extra');
+      setWhoRegionFilter('all');
+      if (initialEntityId) {
+        const wp = WHO_EXTRA_POINTS.find((w) => w.id === initialEntityId);
+        if (wp) {
+          setSelectedWhoPoint(wp);
+          setWhoSearch(wp.name);
+          return;
+        }
+      }
+      if (initialSearch) setWhoSearch(initialSearch);
+    } else if (initialSubTab === 'jiayijing') {
+      setActiveTab('jiayijing');
+    } else if (initialSubTab === 'classical') {
+      setActiveTab('classical');
+    }
+  }, [initialSubTab, initialSearch, initialEntityId, deepLinkNonce]);
+
+  const digitizedClassics: {
+    id: string;
+    title: string;
+    desc: string;
+    targetTab: AcuSubTab;
+    actionLabel: string;
+  }[] = [
     {
-      id: 'dong-thi-pdf',
-      title: 'Sổ Tay Đổng Thị Kỳ Huyệt (Phùng Văn Chiến - 292 Trang)',
-      url: '/assets/aistudio/So_tay_Dong_thi_ky_huyet_21b2e1ad.pdf',
-      desc: 'Toàn văn 239 huyệt vị Đổng Thị, 295 phác đồ trị bệnh lâm sàng và phụ lục Luật Toàn Tức.'
+      id: 'dong-thi-classic',
+      title: `Sổ Tay Đổng Thị Kỳ Huyệt (${TUNG_POINTS.length} Huyệt & ${TUNG_FORMULAS.length} Phác Đồ)`,
+      desc: 'Toàn văn 12 phân khu kỳ huyệt Đổng Thị kèm đồ hình mặt giải phẫu thực tế, kỹ thuật Động khí châm, Đảo mã châm và Luật Toàn Tức.',
+      targetTab: 'catalog',
+      actionLabel: `Mở ${TUNG_POINTS.length} Huyệt Đổng Thị`
     },
     {
-      id: 'ngoai-kinh-pdf',
-      title: 'Một Số Huyệt Ngoài Kinh Thường Dùng Theo WHO 1991 (66 Trang)',
-      url: '/assets/aistudio/M_t_s__huy_t_ngo_i_kinh_f74787eb.pdf',
-      desc: 'Vị trí, tác dụng và cách châm cứu 58 kỳ huyệt ngoài kinh chuẩn quốc tế WHO.'
+      id: 'who-extra-classic',
+      title: `Kỳ Huyệt Ngoài Kinh Chuẩn Quốc Tế WHO 1991 (${WHO_EXTRA_POINTS.length} Huyệt)`,
+      desc: 'Mã định danh chuẩn WHO (EX-HN, EX-B, EX-UE, EX-LE), vị trí giải phẫu, công năng chủ trị và độ sâu châm an toàn.',
+      targetTab: 'who_extra',
+      actionLabel: `Mở ${WHO_EXTRA_POINTS.length} Huyệt WHO`
     },
     {
-      id: 'nguyen-tai-thu-pdf',
-      title: 'Châm Cứu Chữa Bệnh (GS. Nguyễn Tài Thu - 211 Trang)',
-      url: '/assets/aistudio/Ch_m_c_u_ch_a_b_nh_404967ad.pdf',
-      desc: 'Giáo trình thực hành châm cứu và phác đồ điều trị các chứng bệnh nội - ngoại - thần kinh kinh điển của GS. Nguyễn Tài Thu.'
+      id: 'nguyen-tai-thu-classic',
+      title: `Châm Cứu Chữa Bệnh & Cẩm Nang Thực Hành (${CLASSICAL_ACUPUNCTURE_PROTOCOLS.length} Phác Đồ Kinh Điển)`,
+      desc: 'Phác đồ lâm sàng nội – ngoại – thần kinh, kỹ thuật Mãng châm xuyên huyệt của GS. Nguyễn Tài Thu và thủ pháp bổ tả Lưu Viêm.',
+      targetTab: 'classical',
+      actionLabel: 'Mở Phác Đồ Cổ Điển'
     },
     {
-      id: 'luu-viem-pdf',
-      title: 'Cẩm Nang Thực Hành Châm Cứu (Lưu Viêm - 338 Trang)',
-      url: '/assets/aistudio/cam-nang-thuc-hanh-cham-cuu-luu-viem_c3cf5d2f.pdf',
-      desc: 'Bách khoa thư thủ pháp châm cứu bổ tả, cứu ngải, định vị huyệt 14 kinh chính và biện chứng luận trị bằng châm cứu.'
+      id: 'giap-at-classic',
+      title: `Châm Cứu Giáp Ất Kinh — Hoàng Phủ Mật (${JIA_YI_JING_349_POINTS.length} Huyệt Nguyên Bản)`,
+      desc: 'Hệ thống 349 huyệt đạo theo 12 quyển Giáp Ất Kinh kèm quy tắc cấm châm, cấm cứu, độ sâu cổ pháp và điều khí nguyên tắc.',
+      targetTab: 'jiayijing',
+      actionLabel: `Mở ${JIA_YI_JING_349_POINTS.length} Huyệt Giáp Ất Kinh`
     }
   ];
-  const [activePdf, setActivePdf] = useState<typeof pdfBooks[0] | null>(null);
 
   const zonesList = [
     { id: 'all', label: `Tất Cả (${TUNG_POINTS.length} Huyệt)` },
@@ -184,13 +253,13 @@ export const AcupunctureAtlasModule: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-7 p-5 sm:p-8 flex flex-col justify-center space-y-2.5">
             <div className="text-xs sm:text-sm text-cyan-800 font-bold">
-              {TUNG_POINTS.length} Huyệt Đổng Thị · {TUNG_FORMULAS.length} Phác Đồ · {WHO_EXTRA_POINTS.length} Huyệt WHO
+              {TUNG_POINTS.length} Huyệt Đổng Thị · {TUNG_FORMULAS.length} Phác Đồ · {WHO_EXTRA_POINTS.length} Huyệt WHO · {JIA_YI_JING_349_POINTS.length} Huyệt Giáp Ất Kinh
             </div>
             <h2 className="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight leading-snug">
               Hình Ảnh Thực Tế Các Huyệt Đổng Thị, Huyệt WHO & Phác Đồ Châm Cứu
             </h2>
             <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
-              Đã chuẩn hóa chính xác 100% mặt giải phẫu cho toàn bộ 239 huyệt Đổng Thị và 58 huyệt WHO: phân biệt rõ <strong>Mặt Lòng Bàn Tay</strong> với <strong>Mặt Lưng (Mu) Bàn Tay</strong>, <strong>Lòng Bàn Chân</strong> với <strong>Mu Bàn Chân</strong>, Cẳng tay, Đùi, Bụng ngực, Đầu mặt và Lưng.
+              Đã chuẩn hóa chính xác 100% mặt giải phẫu cho toàn bộ {TUNG_POINTS.length} huyệt Đổng Thị và {WHO_EXTRA_POINTS.length} huyệt WHO: phân biệt rõ <strong>Mặt Lòng Bàn Tay</strong> với <strong>Mặt Lưng (Mu) Bàn Tay</strong>, <strong>Lòng Bàn Chân</strong> với <strong>Mu Bàn Chân</strong>, Cẳng tay, Đùi, Bụng ngực, Đầu mặt và Lưng.
             </p>
           </div>
 
@@ -371,6 +440,18 @@ export const AcupunctureAtlasModule: React.FC = () => {
         </button>
 
         <button
+          onClick={() => setActiveTab('jiayijing')}
+          className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+            activeTab === 'jiayijing'
+              ? 'bg-emerald-800 text-white shadow-xs ring-2 ring-emerald-400'
+              : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-100'
+          }`}
+        >
+          <BookOpen className="w-4 h-4 shrink-0" />
+          <span>5. Giáp Ất Kinh ({JIA_YI_JING_349_POINTS.length} Huyệt)</span>
+        </button>
+
+        <button
           onClick={() => setActiveTab('principles')}
           className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             activeTab === 'principles'
@@ -378,8 +459,8 @@ export const AcupunctureAtlasModule: React.FC = () => {
               : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-100'
           }`}
         >
-          <BookOpen className="w-4 h-4 shrink-0" />
-          <span>5. Đọc Sách PDF Gốc</span>
+          <FileText className="w-4 h-4 shrink-0" />
+          <span>6. Luật Toàn Tức &amp; Chuyên Khảo</span>
         </button>
       </div>
 
@@ -1086,65 +1167,50 @@ export const AcupunctureAtlasModule: React.FC = () => {
             <div className="border-b border-slate-100 pb-3">
               <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 flex items-center gap-2">
                 <FileText className="w-5 h-5 text-cyan-700 shrink-0" />
-                <span>Đọc Sách PDF Nguyên Bản (4 Cuốn Sách Châm Cứu)</span>
+                <span>4 Bộ Chuyên Khảo Châm Cứu Đã Số Hóa Trọn Vẹn</span>
               </h3>
+              <p className="text-xs sm:text-sm text-slate-600 mt-1">
+                Toàn bộ huyệt vị, phác đồ và thủ pháp từ 4 bộ sách gốc đã được cấu trúc hóa để tra cứu nhanh, lọc theo vùng giải phẫu và đối chiếu trực tiếp.
+              </p>
             </div>
 
-            <div className="space-y-3">
-              {pdfBooks.map((b) => {
-                const isSelected = activePdf?.id === b.id;
-                return (
-                  <div key={b.id} className="space-y-2">
-                    <div
-                      onClick={() => setActivePdf(isSelected ? null : b)}
-                      className={`p-4 rounded-xl text-left border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                        isSelected
-                          ? 'bg-cyan-50 border-cyan-600 ring-2 ring-cyan-300'
-                          : 'bg-slate-50 hover:bg-white border-slate-200'
-                      }`}
-                    >
-                      <div>
-                        <span className="text-sm sm:text-base font-extrabold text-slate-900 block">
-                          {b.title}
-                        </span>
-                        <span className="text-xs sm:text-sm text-slate-600 mt-1 block">
-                          {b.desc}
-                        </span>
-                      </div>
-                      <span className="text-xs sm:text-sm font-bold text-cyan-900 bg-cyan-100 px-3 py-1.5 rounded-lg border border-cyan-300 shrink-0 self-start sm:self-center">
-                        {isSelected ? 'Thu gọn sách' : 'Mở đọc PDF'}
-                      </span>
-                    </div>
-
-                    {isSelected && (
-                      <div className="p-3.5 sm:p-4 rounded-xl bg-slate-100 border-2 border-cyan-600 space-y-3">
-                        <div className="flex items-center justify-between flex-wrap gap-2">
-                          <span className="text-sm font-bold text-slate-800">{b.title}</span>
-                          <a
-                            href={b.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-800 hover:bg-cyan-900 text-white text-xs sm:text-sm font-bold"
-                          >
-                            <ExternalLink className="w-4 h-4" />
-                            <span>Mở Toàn Màn Hình</span>
-                          </a>
-                        </div>
-                        <div className="rounded-xl overflow-hidden border border-slate-300 bg-white h-[550px] sm:h-[700px]">
-                          <iframe
-                            key={b.url}
-                            src={b.url}
-                            title={b.title}
-                            className="w-full h-full border-0"
-                          />
-                        </div>
-                      </div>
-                    )}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {digitizedClassics.map((b) => (
+                <div
+                  key={b.id}
+                  className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <h4 className="text-sm sm:text-base font-extrabold text-slate-900">
+                      {b.title}
+                    </h4>
+                    <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
+                      {b.desc}
+                    </p>
                   </div>
-                );
-              })}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab(b.targetTab)}
+                    className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F3D2E] hover:bg-[#15523E] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer self-start"
+                  >
+                    <span>{b.actionLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
             </div>
           </div>
+        </div>
+      )}
+
+      {/* TAB 5: CHÂM CỨU GIÁP ẤT KINH (349 HUYỆT NGUYÊN BẢN) */}
+      {activeTab === 'jiayijing' && (
+        <div className="space-y-4">
+          <JiaYiJingExplorer
+            initialSearch={initialSubTab === 'jiayijing' ? initialSearch : undefined}
+            initialCode={initialSubTab === 'jiayijing' ? initialEntityId : undefined}
+            deepLinkNonce={initialSubTab === 'jiayijing' ? deepLinkNonce : undefined}
+          />
         </div>
       )}
     </div>

@@ -16,7 +16,7 @@ export default defineConfig(() => {
           id: '/',
           name: 'Y Đạo Toàn Thư - Đông Tây Y Kết Hợp',
           short_name: 'Y Đạo',
-          description: 'Hệ thống tra cứu 297 Huyệt vị thực tế, 285 vị thuốc Đông dược, Thuốc Tây Y A-Z và 65 Sách Y khoa.',
+          description: 'Hệ thống tra cứu 645+ Huyệt vị (Đổng Thị, WHO, Giáp Ất Kinh), 563 vị thuốc Đông-Nam dược, 255 hoạt chất Tây Y, 81 Y điển và công cụ lâm sàng.',
           theme_color: '#064e3b',
           background_color: '#0f172a',
           display: 'standalone',

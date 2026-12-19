@@ -2068,7 +2068,7 @@ export const HerbalVisualCard: React.FC<HerbalVisualCardProps> = ({ herb, mode }
                   Đối Chiếu Vị Thuốc: {herb.vietnameseName} ({herb.chineseCharacters} - {herb.pinyinName})
                 </h3>
                 <p className="text-xs text-slate-300 mt-0.5">
-                  Tên khoa học: <i className="text-emerald-300">{spec.taxonName}</i> · Họ dược liệu: {herb.botanicalName}
+                  Tên khoa học: <i className="text-emerald-300">{spec.taxonName}</i> · Tên dược liệu Latinh: {herb.botanicalName}
                 </p>
               </div>
               <button

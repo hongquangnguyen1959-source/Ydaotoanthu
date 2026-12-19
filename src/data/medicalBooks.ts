@@ -33,7 +33,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
     ],
     clinicalValue: 'Cung cấp nền tảng tư duy chẩn đoán chuẩn xác, giúp người thầy thuốc quy tụ mọi triệu chứng hỗn tạp về đúng gốc rễ căn nguyên của Tạng Phủ và Khí Huyết.',
     featuredQuote: 'Trị bệnh tất cầu kỳ bản - Muốn chữa bệnh phải tìm đến đúng gốc rễ nguyên nhân.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Tạng Phủ Học Thuyết', 'Thiệt Chẩn & Mạch Chẩn', 'Bát Cương Biện Chứng', 'Kinh Lạc Khí Hóa']
   },
   {
@@ -68,7 +68,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Cấm kỵ phối ngũ: Thập Bát Phản, Thập Cửu Úy, độc tính và xử lý tương kỵ'
     ],
     clinicalValue: 'Chuẩn hóa định lượng dược liệu tính theo gram chuẩn khoa học, đảm bảo an toàn tuyệt đối, tránh ngộ độc và tối đa hóa dược lực trị liệu.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Giải biểu', 'Thanh nhiệt', 'Hóa đờm chỉ khái', 'Bổ khí huyết', 'Hoạt huyết hóa ứ']
   },
   {
@@ -85,7 +85,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Bí quyết bào chế và sắc thuốc chuẩn để đạt dược tính cao nhất'
     ],
     clinicalValue: 'Tra cứu tức thì các phương thang kinh điển (Quế Chi Thang, Lục Vị Địa Hoàng, Bát Trân Thang, Tiêu Dao Tán, Bổ Trung Ích Khí...) và hướng dẫn gia giảm theo thể trạng.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Cổ phương danh tiếng', 'Gia giảm thang tễ', 'Pháp trị 8 phép (Hãn, Thổ, Hạ, Hòa, Ôn, Thanh, Tiêu, Bổ)']
   },
   {
@@ -102,7 +102,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Định lượng và chỉ định điều trị an toàn cho bệnh nhân'
     ],
     clinicalValue: 'Giúp phác đồ chẩn trị có tính pháp lý y khoa, thực tế tại hệ thống bệnh viện Việt Nam.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Đào tạo bác sĩ lâm sàng', 'Tiêu chuẩn Bộ Y Tế', 'Chẩn đoán kết hợp']
   },
   {
@@ -119,7 +119,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Liều lượng và cách dùng thuốc nhẹ nhàng, an toàn cho trẻ'
     ],
     clinicalValue: 'Đặc trị các bệnh nhi khoa không lạm dụng kháng sinh; phác đồ xoa bóp day bấm huyệt êm dịu cho trẻ.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Chỉ văn vọng chẩn', 'Cam tích & Biếng ăn', 'Kinh phong', 'Hô hấp nhi khoa']
   },
 
@@ -129,17 +129,18 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
     title: 'Châm Cứu Giáp Ất Kinh',
     originalTitle: 'Huangfu Mi - Zhen Jiu Jia Yi Jing',
     author: 'Hoàng Phủ Mật (Hoàng Phủ Mi - Tấn triều)',
-    publisherYear: 'Y Điển Cổ Kim',
+    publisherYear: 'Tây Tấn (~259–282 CN) · Y Điển Cổ Kim',
     category: 'cham_cuu_vn',
     categoryLabel: 'Châm Cứu Tiếng Việt & Cổ Điển',
-    summary: 'Tác phẩm châm cứu toàn diện đầu tiên trong lịch sử nhân loại, hệ thống hóa 349 huyệt vị cơ bản, quy định nghiêm ngặt vị trí thốn, góc châm, độ sâu và các cấm châm cấm cứu.',
+    summary: 'Tác phẩm châm cứu toàn diện đầu tiên trong lịch sử nhân loại (12 quyển, 128 thiên), hệ thống hóa trọn vẹn 349 tên huyệt vị nguyên bản (49 đơn huyệt Mạch Nhâm–Đốc + 300 song huyệt 12 chính kinh = 649 huyệt trên cơ thể), phân chia theo 8 vùng giải phẫu Quyển 3, quy định nghiêm ngặt vị trí đồng thân thốn, độ sâu, số hô lưu kim, số tráng cứu ngải và các huyệt cấm châm cấm cứu.',
     coreConcepts: [
-      'Khởi nguồn của hệ thống huyệt vị toàn thân',
-      'Nguyên tắc điều khí: Hư bổ thực tả, đón đầu tà khí',
-      'Quy chuẩn các cấm huyệt nguy hiểm tránh tai biến'
+      'Khởi nguồn của hệ thống 349 tên huyệt vị toàn thân (49 đơn huyệt + 300 song huyệt = 649 huyệt) phân theo 8 phân khu giải phẫu Quyển 3',
+      'Nguyên tắc điều khí: Hư bổ thực tả, nghênh tùy bổ tả, hô hấp bổ tả, tật từ khai hợp và lưu kim theo nhịp hô (Hô) / số tráng cứu (Tráng)',
+      'Quy chuẩn 38 huyệt cấm châm, cấm cứu, cấm châm sâu và cấm châm thai phụ phòng tránh tai biến (Á Môn, Phong Phủ, Nhũ Trung, Thần Khuyết, Cưu Vĩ, Khuyết Bồn...)',
+      'Hệ thống đối chiếu lịch sử 349 huyệt nguyên bản Giáp Ất Kinh → 361 huyệt chuẩn WHO hiện đại (12 huyệt bổ sung từ thời Đường–Minh–Thanh)'
     ],
-    clinicalValue: 'Gốc rễ y học đảm bảo tính chuẩn xác ngàn năm của các mốc giải phẫu huyệt đạo.',
-    keyTopics: ['Cổ pháp châm cứu', '349 Huyệt vị', 'Cấm châm cấm cứu']
+    clinicalValue: 'Gốc rễ y học đảm bảo tính chuẩn xác ngàn năm của các mốc giải phẫu huyệt đạo. Đã tích hợp đầy đủ bảng tra cứu 349 huyệt vị nguyên bản, cấm châm cấm cứu và 6 nguyên tắc điều khí ngay bên dưới.',
+    keyTopics: ['349 Huyệt vị nguyên bản', '8 Vùng giải phẫu Quyển 3', 'Cấm châm cấm cứu', '6 Nguyên tắc điều khí', '12 Quyển Giáp Ất']
   },
   {
     id: 'cham-cuu-dong-thi-co-so-ly-thuyet',
@@ -513,7 +514,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Cân bằng toan kiềm máu (pH 7.35 - 7.45)'
     ],
     clinicalValue: 'Cung cấp cơ sở khoa học chính xác để kiểm soát sinh hiệu, hiểu rõ diễn tiến bệnh lý và tránh các chỉ định sai lầm gây rối loạn nội môi tử vong.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225807_Google_291b1329.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Cân bằng nội môi Homeostasis', 'Huyết động học', 'Thần kinh tự chủ', 'Sinh lý thận & Điện giải']
   },
   {
@@ -531,7 +532,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Tương tác nguy hiểm giữa dược liệu/thuốc Tây và các nhóm thực phẩm'
     ],
     clinicalValue: 'Hoàn thiện phác đồ trị liệu "Y thực đồng nguyên": Kết hợp món ăn bài thuốc Đông y với tính toán calo và vi chất Tây y hiện đại.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225807_Google_291b1329.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Chỉ số GI/GL', 'Trục Não - Ruột', 'Tương tác thuốc - thức ăn', 'Dinh dưỡng lâm sàng']
   },
   {
@@ -548,7 +549,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Đối chiếu chuẩn song ngữ các hội chứng: Hypertensive urgency vs Can dương thượng kháng; Gastritis vs Tỳ vị hư hàn'
     ],
     clinicalValue: 'Giúp y bác sĩ đọc hiểu tài liệu quốc tế, liên thông kết quả khám Tây Y và Đông Y mà không bị nhầm lẫn thuật ngữ.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225807_Google_291b1329.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Cấu trúc từ Y khoa', 'Mã ICD-10', 'Đối chiếu Đông - Tây Y', 'Anh ngữ lâm sàng']
   },
 
@@ -569,7 +570,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Dược động học: Sinh khả dụng, gắn kết protein huyết tương, chuyển hóa gan CYP450 và bài xuất thận'
     ],
     clinicalValue: 'Chuẩn mực tối thượng cho việc kê đơn thuốc Tây y an toàn tại mọi bệnh viện và phòng khám tại Việt Nam.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Dược thư quốc gia', 'Hoạt chất thiết yếu', 'Tương tác thuốc', 'Liều dùng chuẩn']
   },
   {
@@ -586,7 +587,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Nhận diện và phòng ngừa phản ứng có hại của thuốc (ADR)'
     ],
     clinicalValue: 'Giúp chuyển đổi kiến thức dược lý lý thuyết thành phác đồ dùng thuốc cụ thể, giảm tối đa tác dụng phụ trên giường bệnh.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Dược lâm sàng', 'Kế hoạch chăm sóc dược', 'Cá thể hóa liều dùng', 'Quản lý DRPs']
   },
   {
@@ -603,7 +604,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Sử dụng kháng sinh hợp lý và quản lý đề kháng kháng sinh (Antimicrobial Stewardship)'
     ],
     clinicalValue: 'Cung cấp cơ sở khoa học để lựa chọn đúng thuốc cho đúng người bệnh với chi phí tối ưu nhất.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Dược lâm sàng cơ bản', 'Nguyên tắc sử dụng thuốc', 'Dược động học ứng dụng']
   },
   {
@@ -620,7 +621,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Dược lý hệ tim mạch, nội tiết, kháng sinh và thuốc giảm đau kháng viêm NSAID/Corticoid'
     ],
     clinicalValue: 'Trang bị tư duy dược lý học cơ bản vững chắc để bác sĩ hiểu sâu sắc vì sao một loại thuốc lại chữa được bệnh và gây ra những phản ứng phụ nào.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Dược lý học ĐH Y Hà Nội', 'Cơ chế phân tử', 'Hệ thần kinh thực vật', 'Dược lý tim mạch & Kháng sinh']
   },
   {
@@ -637,7 +638,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Độc chất học lâm sàng và xử trí cấp cứu quá liều thuốc'
     ],
     clinicalValue: 'Hỗ trợ thực hành lâm sàng cho bác sĩ đa khoa và chuyên khoa các tỉnh phía Nam theo chuẩn quốc tế.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Dược lý ĐHYD TP.HCM', 'Đích phân tử', 'Dược lý chuyên khoa']
   },
   {
@@ -654,7 +655,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Phác đồ kháng sinh kinh nghiệm và điều trị đích các bệnh lý nan y'
     ],
     clinicalValue: 'Kim chỉ nam thực tiễn cứu sống người bệnh trong các ca bệnh nặng, cấp cứu và phức tạp.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Phác đồ BV Bạch Mai', 'Nội khoa tuyến cuối', 'Điều trị nội trú', 'Cấp cứu nội khoa']
   },
   {
@@ -671,7 +672,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Đa mô thức phối hợp thuốc trong bệnh viện đa khoa'
     ],
     clinicalValue: 'Cung cấp hướng dẫn hành động nhanh, chuẩn xác và giảm tỷ lệ tử vong tối đa trong điều trị nội khoa.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Phác đồ BV Chợ Rẫy', 'Hồi sức cấp cứu', 'Giờ vàng đột quỵ & tim mạch']
   },
   {
@@ -689,7 +690,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Thông tin bảo hiểm y tế và phân loại nhóm thuốc'
     ],
     clinicalValue: 'Giúp y bác sĩ kê đơn nhanh với tên biệt dược thực tế có bán tại các nhà thuốc và bệnh viện.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['MIMS Việt Nam', 'Biệt dược lưu hành', 'Tra cứu nhanh', 'Dạng bào chế']
   },
   {
@@ -707,7 +708,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Độ an toàn trên phụ nữ mang thai (Phân loại FDA thai kỳ: A, B, C, D, X)'
     ],
     clinicalValue: 'Nguồn tham chiếu tin cậy tuyệt đối khi cần kiểm tra chuyên sâu về một biệt dược cụ thể.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000117_Google_98d5fc36.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Từ điển Vidal', 'Chuyên luận biệt dược', 'An toàn thai kỳ', 'Dược điển Châu Âu']
   },
 
@@ -727,7 +728,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Dược cảnh giác (Pharmacovigilance) và quản lý kết quả điều trị của bệnh nhân'
     ],
     clinicalValue: 'Chuẩn mực đào tạo Dược trị liệu tại tất cả các trường Y Dược hàng đầu thế giới.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['DiPiro Pharmacotherapy', 'Dược trị liệu học', 'Y học chứng cứ', 'Sinh lý bệnh học điều trị']
   },
   {
@@ -745,7 +746,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Kế hoạch theo dõi điều trị (Monitoring plan) với các chỉ số mục tiêu cụ thể'
     ],
     clinicalValue: 'Dạy cho người thầy thuốc nghệ thuật ứng biến lâm sàng khi bệnh nhân mắc nhiều bệnh cùng lúc.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Applied Therapeutics', 'Koda-Kimble', 'Ca lâm sàng thực tế', 'Đa bệnh lý đồng mắc']
   },
   {
@@ -763,7 +764,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Động học phân tử và quá trình phát triển thuốc mới'
     ],
     clinicalValue: 'Nguồn tài liệu tham khảo sâu sắc nhất giúp giải thích tận gốc rễ cơ chế của từng phân tử thuốc.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Goodman & Gilman', 'Dược lý phân tử', 'Di truyền học dược lý', 'Kinh thánh dược lý']
   },
   {
@@ -781,7 +782,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Ứng dụng thi chứng chỉ hành nghề y khoa quốc tế USMLE Step 1 & Step 2'
     ],
     clinicalValue: 'Cực kỳ súc tích, dễ nhớ, phục vụ đắc lực cho việc đưa ra quyết định kê đơn lâm sàng nhanh.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Katzung Pharmacology', 'Lange Medical', 'USMLE Review', 'Dược lực học & Động học']
   },
   {
@@ -799,7 +800,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Ghi nhớ nhanh các điểm mấu chốt lâm sàng (Clinical Pearl)'
     ],
     clinicalValue: 'Giúp người đọc thấu hiểu tức thì cơ chế hoạt động phức tạp của thuốc chỉ qua một ánh nhìn.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Lippincott Pharmacology', 'Minh họa trực quan', 'Sơ đồ cơ chế', 'Thị giác hóa dược lý']
   },
   {
@@ -817,7 +818,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Hệ thống truyền tin nội bào thứ hai (cAMP, IP3/DAG, cGMP)'
     ],
     clinicalValue: 'Chuẩn mực châu Âu về dược lý học tích hợp giữa nghiên cứu cơ bản và ứng dụng giường bệnh.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Rang & Dale', 'Dược lý Anh Quốc', 'Thuốc sinh học Biologics', 'Kênh ion']
   },
   {
@@ -835,7 +836,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Bảng liều thuốc cấp cứu chính xác đến từng milligram'
     ],
     clinicalValue: 'Công cụ tra cứu thực chiến số 1 khi đối mặt với các tình huống cấp cứu khẩn cấp.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Washington Manual', 'Bác sĩ nội trú Mỹ', 'Thuật toán điều trị', 'Cấp cứu nội khoa']
   },
   {
@@ -852,7 +853,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Hiệu chỉnh liều kháng sinh theo chức năng lọc cầu thận (eGFR) và lọc máu liên tục (CRRT)'
     ],
     clinicalValue: 'Vũ khí quyết định trong cuộc chiến chống nhiễm trùng và cứu sống bệnh nhân nhiễm trùng huyết.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Sanford Guide', 'Kháng sinh liệu pháp', 'Chống vi khuẩn đa kháng', 'Nhiễm khuẩn huyết']
   },
   {
@@ -869,7 +870,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Độ an toàn thuốc trong thai kỳ và thời kỳ cho con bú theo chuẩn LactMed'
     ],
     clinicalValue: 'Công cụ tra cứu tương tác thuốc tin cậy nhất được bác sĩ và dược sĩ lâm sàng toàn cầu tra cứu hàng ngày.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Lexicomp', 'UpToDate Dược học', 'Tương tác thuốc A-B-C-D-X', 'An toàn dùng thuốc']
   },
   {
@@ -886,7 +887,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Cảnh báo an toàn dược phẩm khẩn cấp của Cơ quan Quản lý Dược phẩm Anh (MHRA)'
     ],
     clinicalValue: 'Tiêu chuẩn thực hành y khoa độc lập, minh bạch và khoa học bậc nhất Châu Âu.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['British National Formulary', 'Dược thư Anh Quốc BNF', 'NHS Guidelines', 'Kê đơn an toàn']
   },
 
@@ -906,7 +907,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Phác đồ phối hợp thuốc trong điều trị nội khoa'
     ],
     clinicalValue: 'Công cụ tra cứu biệt dược đầy đủ nhất cho bác sĩ và dược sĩ kê đơn.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['100.000 Biệt Dược', 'Tra Cứu Thuốc', 'Công Năng Chỉ Định', 'Phối Hợp Thuốc']
   },
   {
@@ -924,7 +925,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Liều lượng tiêu chuẩn theo từng lứa tuổi và tình trạng bệnh'
     ],
     clinicalValue: 'Hướng dẫn thực hành kê đơn và bán thuốc chuẩn xác cho nhà thuốc và bệnh viện.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Phạm Thiệp', 'Thuốc Biệt Dược', 'Hướng Dẫn Sử Dụng Thuốc', 'Phác Đồ Phối Hợp']
   },
   {
@@ -942,7 +943,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Nguyên tắc phối hợp thuốc đồng công & đối kháng'
     ],
     clinicalValue: 'Cung cấp lý luận dược lý nền tảng chuẩn mực cho y bác sĩ lâm sàng.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Dược Lý Học', 'Bộ Y Tế', 'Dược Động Học', 'Cơ Chế Thụ Thể']
   },
   {
@@ -960,7 +961,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Độ tan, pKa và tính chọn lọc dược lý'
     ],
     clinicalValue: 'Giải thích sâu sắc nguồn gốc hóa học và lý do tại sao các thuốc cùng nhóm lại có tác dụng và độc tính khác nhau.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Hóa Dược', 'Bộ Y Tế', 'Cấu Trúc Hóa Học', 'Liên Quan Cấu Trúc Hoạt Tính SAR']
   },
   {
@@ -978,7 +979,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Giải pháp xử trí lâm sàng và lựa chọn thay thế'
     ],
     clinicalValue: 'Bảo vệ bệnh nhân khỏi các tai biến biến cố bất lợi (ADR) do phối hợp thuốc không hợp lý.',
-    coverImage: '/assets/aistudio/Screenshot_20261109_000130_Google_cc8e860a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Tương Tác Thuốc', 'Lâm Sàng', 'Cảnh Báo ADR', 'Xử Trí Phối Hợp']
   },
 
@@ -999,7 +1000,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Kỹ thuật thu hái, bảo quản và sắc uống dược liệu bản địa'
     ],
     clinicalValue: 'Báu vật y học cổ truyền Việt Nam, cung cấp vô số phương thuốc Nam dễ kiếm, hiệu quả cao, chi phí rẻ cho người bệnh.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Tuệ Tĩnh', 'Nam Dược Thần Hiệu', 'Thuốc Nam', '499 Vị Thuốc Nam', '3.873 Bài Thuốc']
   },
   {
@@ -1017,7 +1018,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Phương pháp ứng cứu bệnh cấp bách bằng gừng, hành, tỏi, lá tía tô, lá lốt...'
     ],
     clinicalValue: 'Cẩm nang ứng phó bệnh tật cấp bách tại vùng xa, nơi thiếu thốn y tế thông qua cây thuốc dân dã.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Hành Giản Trân Nhu', 'Tuệ Tĩnh', 'Thuốc Nam Dân Gian', 'Ứng Cứu Bệnh Cấp Bách']
   },
   {
@@ -1036,7 +1037,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Bài thuốc Nam Đông-Tây y kết hợp chuẩn mực'
     ],
     clinicalValue: 'Tài liệu gối đầu giường không thể thiếu của mọi bác sĩ, dược sĩ và nhà nghiên cứu dược liệu tại Việt Nam.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Đỗ Tất Lợi', 'Những Cây Thuốc Việt Nam', 'Dược Liệu Học', 'Thành Phần Hóa Học', '750+ Cây Thuốc']
   },
   {
@@ -1055,7 +1056,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Ứng dụng trong y học cổ truyền và công nghiệp dược phẩm'
     ],
     clinicalValue: 'Cung cấp cơ sở khoa học hiện đại vững chắc cho việc bảo tồn và khai thác dược liệu Việt Nam.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Viện Dược Liệu', 'Bộ Y Tế', 'Động Vật Làm Thuốc', 'Bảo Tồn Dược Liệu', 'Dược Lý Lâm Sàng']
   },
   {
@@ -1074,7 +1075,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Kinh nghiệm chữa bệnh dân gian toàn quốc'
     ],
     clinicalValue: 'Công cụ tra cứu tra định danh cây thuốc Nam đồ sộ và toàn diện nhất.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Võ Văn Chi', 'Từ Điển Cây Thuốc', '4.500 Loài Cây Thuốc', 'Thực Vật Học Y Khoa']
   },
   {
@@ -1093,7 +1094,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Quy chuẩn liều lượng và cách dùng an toàn'
     ],
     clinicalValue: 'Hướng dẫn chuẩn mực y tế cộng đồng, giúp mọi gia đình chủ động ứng dụng thuốc Nam chăm sóc sức khỏe.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Bộ Y Tế', 'Sổ Tay Thuốc Nam', 'Chăm Sóc Sức Khỏe Ban Đầu', '70 Cây Thuốc Thiết Yếu']
   },
   {
@@ -1111,7 +1112,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Trị nhanh chứng cảm sốt, đau khớp, nhức mỏi, tiêu chảy, đau bụng'
     ],
     clinicalValue: 'Mang y học cổ truyền vào đời sống hàng ngày một cách đơn giản, tiện lợi và tiết kiệm nhất.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Cây Thuốc Quanh Nhà', 'Thuốc Nam Sân Vườn', 'Kinh Nghiệm Dân Gian', 'Đinh Lăng Ngải Cứu']
   },
   {
@@ -1130,7 +1131,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Nâng cao thể trạng và đề kháng cho người bệnh'
     ],
     clinicalValue: 'Phương pháp chữa bệnh không dùng thuốc thông qua thực phẩm hàng ngày, phù hợp cho phục hồi sức khỏe.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Món Ăn Bài Thuốc', 'Dược Thiện', 'Ẩm Thực Trị Liệu', 'Bồi Bổ Tạng Phủ']
   },
   {
@@ -1148,7 +1149,7 @@ export const MEDICAL_BOOKS: MedicalBook[] = [
       'Xử lý các tình huống dị ứng, mụn nhọt, viêm họng, côn trùng cắn'
     ],
     clinicalValue: 'Giúp người dân nhận diện giá trị chữa bệnh vô giá của các loài cây cỏ tự nhiên xung quanh.',
-    coverImage: '/assets/aistudio/Screenshot_20261108_225741_Google_7058ea3a.jpg',
+    coverImage: '/assets/images/medical_library_classics_1794277328466.jpg',
     keyTopics: ['Cây Cỏ Quanh Ta', 'Cỏ Nhọ Nồi', 'Diệp Hạ Châu', 'Giải Độc Dân Gian']
   },
 

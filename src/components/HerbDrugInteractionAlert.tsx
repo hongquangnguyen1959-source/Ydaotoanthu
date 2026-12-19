@@ -27,10 +27,9 @@ import {
 } from 'lucide-react';
 import { 
   analyzeHerbDrugInteractions, 
-  HERB_DRUG_RULES, 
-  HerbDrugMatch, 
-  InteractionSeverity 
+  HerbDrugMatch
 } from '../utils/herbDrugInteractions';
+import { MEDICAL_BOOKS } from '../data/medicalBooks';
 
 interface HerbDrugInteractionAlertProps {
   herbs: (string | { name: string; amount?: string })[];
@@ -110,7 +109,7 @@ export const HerbDrugInteractionAlert: React.FC<HerbDrugInteractionAlertProps> =
             <div 
               className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-xs ${
                 analysis.dangerCount > 0 
-                  ? 'bg-rose-600 text-white animate-pulse' 
+                  ? 'bg-rose-600 text-white' 
                   : analysis.warningCount > 0 
                   ? 'bg-amber-500 text-white' 
                   : analysis.synergyCount > 0
@@ -372,7 +371,7 @@ export const HerbDrugInteractionAlert: React.FC<HerbDrugInteractionAlertProps> =
                 <div className="flex items-center gap-2">
                   <Search className="w-4 h-4 text-emerald-700" />
                   <h6 className="font-extrabold text-slate-900 text-sm">
-                    Công Cụ Tra Cứu Tương Tác Đông - Tây Y Tự Do (Dược Thư 60 Y Điển)
+                    Công Cụ Tra Cứu Tương Tác Đông – Tây Y Tự Do ({MEDICAL_BOOKS.length} Y Điển)
                   </h6>
                 </div>
                 <span className="text-[11px] text-slate-500 font-medium">

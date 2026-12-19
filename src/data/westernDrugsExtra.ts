@@ -1623,9 +1623,9 @@ export const EXTRA_WESTERN_DRUGS: WesternDrug[] = [
     id: 'ofloxacin-otic',
     category: 'I',
     categoryName: 'I. Da Liễu, Mắt - Tai Mũi Họng & Vitamin Khoáng Chất',
-    groupName: 'Thuốc nhỏ tai kháng sinh an toàn ngay cả khi thủng màng nhĩ',
-    activeIngredient: 'Ofloxacin 0.3% (hoặc Ciprofloxacin + Dexamethasone)',
-    commonBrandNames: ['Ofloxacin 0.3% nhỏ tai', 'Ciprodex', 'Polydexa nhỏ tai (KHÔNG dùng khi thủng nhĩ)'],
+    groupName: 'Thuốc nhỏ tai kháng sinh Fluoroquinolon (an toàn cả khi thủng màng nhĩ)',
+    activeIngredient: 'Ofloxacin 0.3%',
+    commonBrandNames: ['Ofloxacin 0.3% nhỏ tai', 'Floxin Otic', 'Tarivid Otic'],
     indications: [
       'Viêm tai ngoài cấp do vi khuẩn',
       'Viêm tai giữa cấp/mạn tính có chảy mủ qua ống thông khí hoặc thủng màng nhĩ'
@@ -1633,8 +1633,11 @@ export const EXTRA_WESTERN_DRUGS: WesternDrug[] = [
     mechanismOfAction: 'Fluoroquinolon diệt mạnh trực khuẩn mủ xanh (Pseudomonas aeruginosa) và tụ cầu vàng tại chỗ mà KHÔNG gây độc ốc tai (không điếc).',
     standardDosage: 'Người lớn: nhỏ 5 - 10 giọt vào tai bệnh x 2 lần/ngày trong 7 - 10 ngày.',
     administration: 'Nắm ấm lọ thuốc trong lòng bàn tay 1-2 phút (tránh chóng mặt do nhỏ lạnh), nằm nghiêng tai lên trời, nhỏ xong giữ yên tư thế 3-5 phút.',
-    contraindications: ['Dị ứng Fluoroquinolone'],
-    cautions: ['CHÚ Ý: Các thuốc nhỏ tai chứa Neomycin/Gentamicin (như Polydexa, Otipax có Lidocain) KHÔNG được nhỏ khi nghi thủng màng nhĩ; chỉ Quinolone như Ofloxacin/Ciprofloxacin mới an toàn tuyệt đối.'],
+    contraindications: ['Dị ứng Fluoroquinolone', 'Viêm tai do nấm hoặc virus (dùng đơn độc không hiệu quả)'],
+    cautions: [
+      'CHÚ Ý: Các thuốc nhỏ tai chứa Neomycin/Gentamicin (như Polydexa, Otipax có Lidocain) KHÔNG được nhỏ khi nghi thủng màng nhĩ; chỉ Quinolone như Ofloxacin/Ciprofloxacin mới an toàn cho tai giữa.',
+      'Chế phẩm phối hợp Ciprofloxacin + Dexamethasone (VD: Ciprodex) có chứa corticoid nên cần tránh trong nhiễm nấm hoặc virus tai.'
+    ],
     referenceSources: ['AAO-HNS Otitis Guidelines', 'Dược thư Quốc gia Việt Nam']
   },
   {

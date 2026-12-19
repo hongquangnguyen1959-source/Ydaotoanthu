@@ -21,10 +21,13 @@ import {
   MessageSquare,
   Pill,
   ShieldCheck,
-  AlertTriangle
+  AlertTriangle,
+  BookmarkPlus,
+  Check
 } from 'lucide-react';
 import { SymptomCheckerModule } from './SymptomCheckerModule';
 import { HerbDrugInteractionAlert } from './HerbDrugInteractionAlert';
+import { saveClinicalRecord } from '../utils/clinicalStorage';
 
 interface DiagnosisModuleProps {
   onOpenChatWithContext?: (result: DiagnosisResult) => void;
@@ -76,6 +79,32 @@ export const DiagnosisModule: React.FC<DiagnosisModuleProps> = ({ onOpenChatWith
   const [, setActiveStep] = useState<'intake' | 'result'>('intake');
 
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
+  const [savedCaseFlag, setSavedCaseFlag] = useState(false);
+
+  const handleSaveDiagnosisRecord = () => {
+    if (!result) return;
+    const herbsText = result.integratedTreatmentPlan.herbalPrescription.composition
+      .map((c) => `• ${c.herb} ${c.grams}g (${c.role})`)
+      .join('\n');
+    const tungText = result.integratedTreatmentPlan.acupuncturePrescription.tungPoints
+      .map((tp) => `• ${tp.point} (${tp.code}): ${tp.purpose}`)
+      .join('\n');
+    saveClinicalRecord({
+      type: 'diagnosis',
+      title: `${patient.name || 'Bệnh nhân'} — ${result.westernAssessment.provisionalDiagnosis}`,
+      subtitle: `${patient.gender}, ${patient.age || '?'} tuổi · ${result.westernAssessment.icd10} · Đông y: ${result.easternAssessment.syndromePattern}`,
+      meta: { icd10: result.westernAssessment.icd10, batCuong: result.easternAssessment.batCuong },
+      content: [
+        `TÓM TẮT:\n${result.summary}`,
+        `\n1. TÂY Y (${result.westernAssessment.icd10}): ${result.westernAssessment.provisionalDiagnosis}\n${result.westernAssessment.guytonMechanism}`,
+        `\n2. ĐÔNG Y (${result.easternAssessment.batCuong}): ${result.easternAssessment.syndromePattern}\n${result.easternAssessment.thietChanAnalysis}`,
+        `\n3. BÀI THUỐC (${result.integratedTreatmentPlan.herbalPrescription.formulaName}):\n${herbsText}`,
+        `\n4. KỲ HUYỆT ĐỔNG THỊ:\n${tungText}`
+      ].join('\n')
+    });
+    setSavedCaseFlag(true);
+    setTimeout(() => setSavedCaseFlag(false), 2500);
+  };
 
   // Load preset case & show inline right beneath the clicked card
   const handleLoadPreset = (preset: PresetCase) => {
@@ -670,10 +699,38 @@ export const DiagnosisModule: React.FC<DiagnosisModuleProps> = ({ onOpenChatWith
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+              <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto shrink-0">
                 <button
+                  type="button"
+                  onClick={handleSaveDiagnosisRecord}
+                  className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-[#0F3D2E] border border-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                >
+                  {savedCaseFlag ? (
+                    <>
+                      <Check className="w-4 h-4 text-emerald-700" />
+                      <span>Đã Lưu Hồ Sơ</span>
+                    </>
+                  ) : (
+                    <>
+                      <BookmarkPlus className="w-4 h-4" />
+                      <span>Lưu Hồ Sơ</span>
+                    </>
+                  )}
+                </button>
+                {onOpenChatWithContext && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenChatWithContext(result)}
+                    className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-cyan-50 text-cyan-900 border border-cyan-300 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Hội Chẩn Bác Sĩ AI</span>
+                  </button>
+                )}
+                <button
+                  type="button"
                   onClick={() => setIsReportOpen(true)}
-                  className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-2 shadow-md shadow-emerald-700/20 transition-all cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-[#0F3D2E] hover:bg-[#15523E] text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
                 >
                   <Printer className="w-4 h-4" />
                   <span>Xuất Bệnh Án / In PDF</span>

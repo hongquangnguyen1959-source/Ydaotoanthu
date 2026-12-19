@@ -45,7 +45,7 @@ interface ExactCodeEntry {
 }
 
 // ============================================================================
-// EXACT CALIBRATED COORDINATES FOR ALL TUNG POINTS (239) & WHO EXTRA POINTS (58)
+// EXACT CALIBRATED COORDINATES FOR ALL TUNG POINTS (239) & WHO EXTRA POINTS (57)
 // Every coordinate (left%, top%) is calibrated to the anatomical landmarks on
 // the 9 clinical reference photographs.
 // ============================================================================

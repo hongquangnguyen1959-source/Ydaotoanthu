@@ -10,10 +10,17 @@ import {
   Pill,
   Search,
   X,
-  ArrowUpRight
+  ArrowUpRight,
+  Scale,
+  FolderOpen
 } from 'lucide-react';
 import { searchGlobalMedicalIndex, GlobalSearchItem } from '../utils/scientificMedicalEngine';
 import { PWAInstallButton } from './PWAInstallButton';
+import { TUNG_POINTS, WHO_EXTRA_POINTS } from '../data/tungPoints';
+import { JIA_YI_JING_349_POINTS } from '../data/jiaYiJingData';
+import { HERBAL_MATERIA } from '../data/herbalMateria';
+import { WESTERN_DRUGS_DATABASE } from '../data/westernDrugs';
+import { MEDICAL_BOOKS } from '../data/medicalBooks';
 
 export type ActiveTab =
   | 'symptom'
@@ -22,34 +29,44 @@ export type ActiveTab =
   | 'library'
   | 'acupuncture'
   | 'herbal'
+  | 'prescription'
   | 'physiology'
   | 'chat';
 
 interface NavbarProps {
   activeTab: ActiveTab;
   setActiveTab: (tab: ActiveTab) => void;
-  caseCount: number;
+  savedCount?: number;
+  onOpenSavedDrawer?: () => void;
   onQuickConsult?: (prompt: string) => void;
+  onNavigateResult?: (item: GlobalSearchItem) => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   activeTab,
   setActiveTab,
-  onQuickConsult
+  savedCount = 0,
+  onOpenSavedDrawer,
+  onQuickConsult,
+  onNavigateResult
 }) => {
   const [searchText, setSearchText] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const searchContainerRef = useRef<HTMLDivElement>(null);
 
+  const totalAcupoints =
+    TUNG_POINTS.length + WHO_EXTRA_POINTS.length + JIA_YI_JING_349_POINTS.length;
+
   const navItems: { id: ActiveTab; label: string; shortLabel: string; icon: React.FC<{ className?: string }> }[] = [
     { id: 'symptom', label: 'Khám Triệu Chứng', shortLabel: 'Khám Bệnh', icon: MessageSquare },
     { id: 'chat', label: 'Bác Sĩ AI Tư Vấn', shortLabel: 'Hội Chẩn AI', icon: BrainCircuit },
     { id: 'acupuncture', label: 'Huyệt Vị Thực Tế', shortLabel: 'Các Huyệt', icon: Compass },
+    { id: 'prescription', label: 'Kê Đơn & Tương Tác Đông - Tây Y', shortLabel: 'Kê Đơn & Tương Tác', icon: Scale },
     { id: 'pharmacology', label: 'Thuốc Tây Y A-Z', shortLabel: 'Thuốc Tây', icon: Pill },
     { id: 'herbal', label: 'Đông - Nam Dược', shortLabel: 'Đông Dược', icon: Leaf },
     { id: 'diagnose', label: 'Bệnh Án Tứ Chẩn', shortLabel: 'Bệnh Án', icon: Stethoscope },
-    { id: 'library', label: 'Kho 65 Sách Y', shortLabel: '65 Sách Y', icon: BookOpen },
-    { id: 'physiology', label: 'Sinh Lý & Dinh Dưỡng', shortLabel: 'Sinh Lý', icon: Activity },
+    { id: 'library', label: `Kho ${MEDICAL_BOOKS.length} Sách Y`, shortLabel: `${MEDICAL_BOOKS.length} Sách Y`, icon: BookOpen },
+    { id: 'physiology', label: 'Sinh Lý & Công Cụ Lâm Sàng', shortLabel: 'Sinh Lý & Công Cụ', icon: Activity },
   ];
 
   const searchResults: GlobalSearchItem[] = searchText.trim().length >= 2
@@ -71,6 +88,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     setSearchText('');
     if (mode === 'consult' && onQuickConsult) {
       onQuickConsult(item.chatPrompt);
+    } else if (onNavigateResult) {
+      onNavigateResult(item);
     } else {
       setActiveTab(item.targetTab);
     }
@@ -99,30 +118,30 @@ export const Navbar: React.FC<NavbarProps> = ({
                     Y Đạo Toàn Thư
                   </h1>
                   <p className="text-sm sm:text-base font-medium text-emerald-100/90 mt-1 text-balance">
-                    Chẩn Trị Lâm Sàng · Huyệt Đạo Thực Chứng · Dược Điển Toàn Tập
+                    Chẩn Trị Lâm Sàng · Huyệt Đạo Thực Chứng · Phối Ngũ &amp; Dược Điển Toàn Tập
                   </p>
                 </div>
 
                 <p className="text-xs sm:text-sm text-stone-300/90 leading-relaxed max-w-2xl">
-                  Nền tảng tra cứu và đối chiếu chuyên sâu giữa Y học Cổ truyền và Y học Hiện đại — tích hợp hình ảnh thực tế, giải phẫu kinh lạc, hoạt chất Tây y và y văn kinh điển.
+                  Nền tảng tra cứu, kê đơn phối ngũ và đối chiếu chuyên sâu giữa Y học Cổ truyền và Y học Hiện đại — tích hợp hình ảnh thực tế, giải phẫu kinh lạc 3D, kiểm tra tương tác thuốc, bộ công cụ lâm sàng và y văn kinh điển.
                 </p>
               </div>
 
               <div className="pt-3 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-stone-300 tabular-nums">
                 <span>
-                  <strong className="text-amber-200 font-semibold">297</strong> Huyệt vị Đổng Thị &amp; WHO
+                  <strong className="text-amber-200 font-semibold">{totalAcupoints}</strong> Huyệt Đổng Thị, WHO &amp; Giáp Ất Kinh
                 </span>
                 <span aria-hidden="true" className="text-white/25">·</span>
                 <span>
-                  <strong className="text-amber-200 font-semibold">285</strong> Vị thuốc Đông dược
+                  <strong className="text-amber-200 font-semibold">{HERBAL_MATERIA.length}</strong> Vị thuốc Đông – Nam dược
                 </span>
                 <span aria-hidden="true" className="text-white/25">·</span>
                 <span>
-                  <strong className="text-amber-200 font-semibold">Thuốc Tây Y</strong> A–Z
+                  <strong className="text-amber-200 font-semibold">{WESTERN_DRUGS_DATABASE.length}</strong> Thuốc Tây Y A–Z
                 </span>
                 <span aria-hidden="true" className="text-white/25">·</span>
                 <span>
-                  <strong className="text-amber-200 font-semibold">65</strong> Y điển chọn lọc
+                  <strong className="text-amber-200 font-semibold">{MEDICAL_BOOKS.length}</strong> Y điển chọn lọc
                 </span>
               </div>
             </div>
@@ -287,20 +306,35 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={() => setActiveTab('chat')}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#0F3D2E] hover:bg-[#15523E] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap shadow-2xs"
-          >
-            <BrainCircuit className="w-4 h-4 text-amber-300" />
-            <span>Hội Chẩn AI</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onOpenSavedDrawer && (
+              <button
+                type="button"
+                onClick={onOpenSavedDrawer}
+                className="flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-white hover:bg-stone-100 border border-stone-300/90 text-stone-800 text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap shadow-2xs tabular-nums"
+              >
+                <FolderOpen className="w-4 h-4 text-[#0F3D2E]" />
+                <span className="hidden sm:inline">Hồ Sơ</span>
+                <span className="font-mono text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-[#0F3D2E] border border-emerald-200/80">
+                  {savedCount}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setActiveTab('chat')}
+              className="flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl bg-[#0F3D2E] hover:bg-[#15523E] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap shadow-2xs"
+            >
+              <BrainCircuit className="w-4 h-4 text-amber-300" />
+              <span>Hội Chẩn AI</span>
+            </button>
+          </div>
         </div>
 
         {/* Clean Segmented Navigation Tabs */}
         <nav
           aria-label="Điều hướng chuyên khoa"
-          className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1.5"
+          className="grid grid-cols-3 sm:grid-cols-3 lg:grid-cols-9 gap-1.5"
         >
           {navItems.map((item) => {
             const Icon = item.icon;

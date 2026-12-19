@@ -25,6 +25,12 @@ import {
   fitImagesWithinPayloadBudget
 } from '../utils/imageCompression';
 import { DiagnosisResult } from '../types';
+import {
+  loadChatHistory,
+  saveChatHistory,
+  clearChatHistory
+} from '../utils/clinicalStorage';
+import { MEDICAL_BOOKS } from '../data/medicalBooks';
 
 const MAX_UPLOAD_IMAGES = 6;
 
@@ -169,20 +175,30 @@ function renderFormattedDoctorMessage(rawContent: string) {
   );
 }
 
+const createWelcomeMessage = (): ChatMessage => ({
+  id: 'welcome',
+  sender: 'bot',
+  content:
+    'Xin chào, tôi là Bác sĩ Hội Chẩn Đông - Tây Y. Mời bạn nhập câu hỏi chuyên môn, triệu chứng cần tư vấn hoặc tải ảnh đơn thuốc lên để tôi đọc và phân tích chi tiết.',
+  timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+});
+
 export const ClinicalChatModule: React.FC<ClinicalChatModuleProps> = ({
   initialQuery,
   onClearInitialQuery,
   context
 }) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'welcome',
-      sender: 'bot',
-      content:
-        'Xin chào, tôi là Bác sĩ Hội Chẩn Đông - Tây Y. Mời bạn nhập câu hỏi chuyên môn, triệu chứng cần tư vấn hoặc tải ảnh đơn thuốc lên để tôi đọc và phân tích chi tiết.',
-      timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    const saved = loadChatHistory<ChatMessage>();
+    if (saved && saved.length > 0) {
+      return saved;
+    }
+    return [createWelcomeMessage()];
+  });
+
+  useEffect(() => {
+    saveChatHistory<ChatMessage>(messages);
+  }, [messages]);
 
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -530,8 +546,8 @@ export const ClinicalChatModule: React.FC<ClinicalChatModuleProps> = ({
           <h2 className="text-lg sm:text-xl font-bold text-slate-900 font-serif">
             Phòng Hội Chẩn Bác Sĩ Chuyên Khoa Đông - Tây Y
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Chẩn đoán bệnh học, biện chứng Đông - Tây Y kinh điển & hiện đại, trả lời sát câu chữ từ 82+ Y Điển
+          <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+            Chẩn đoán bệnh học, biện chứng Đông – Tây Y kinh điển &amp; hiện đại, đối chiếu từ {MEDICAL_BOOKS.length} Y Điển số hóa · Tự động lưu phiên hội chẩn
           </p>
         </div>
 
@@ -548,15 +564,8 @@ export const ClinicalChatModule: React.FC<ClinicalChatModuleProps> = ({
           <button
             type="button"
             onClick={() => {
-              setMessages([
-                {
-                  id: 'welcome',
-                  sender: 'bot',
-                  content:
-                    'Xin chào, tôi là Bác sĩ Hội Chẩn Đông - Tây Y. Mời bạn nhập câu hỏi chuyên môn, triệu chứng cần tư vấn hoặc tải ảnh đơn thuốc lên để tôi đọc và phân tích chi tiết.',
-                  timestamp: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-                },
-              ]);
+              clearChatHistory();
+              setMessages([createWelcomeMessage()]);
               setPendingImages([]);
               setImageError(null);
             }}

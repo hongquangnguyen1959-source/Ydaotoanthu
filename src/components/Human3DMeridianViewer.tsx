@@ -31,6 +31,11 @@ import {
   snapAnchorToHumanMesh,
 } from '../utils/meridianFlowAndGuides3D';
 import {
+  createPhotorealisticSkinDetailTexture,
+  createPhotorealisticSkinMaterial,
+  createLifelikeStudioEyeTexture,
+} from '../utils/photorealisticSkin3D';
+import {
   Search,
   X,
   Crosshair,
@@ -206,202 +211,6 @@ interface PlottedPoint3D {
   snappedNormal?: [number, number, number];
   isSpecial?: boolean;
   detail: Acupoint3D;
-}
-
-/**
- * Generate a crisp, fine-grained 1024x1024 epidermal micro-texture bump map
- * and matching micro-roughness map (Langer lines + rhomboid skin micro-furrows + follicular pores).
- */
-function createHighDefSkinBumpTexture(): THREE.CanvasTexture {
-  const size = 1024;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-
-  const img = ctx.createImageData(size, size);
-  const data = img.data;
-  const twoPi = Math.PI * 2;
-
-  for (let y = 0; y < size; y++) {
-    const ny = (y / size) * twoPi;
-    for (let x = 0; x < size; x++) {
-      const nx = (x / size) * twoPi;
-      // Primary & secondary rhomboid epidermal sulcus network (cristae cutis & sulci cutis)
-      const furrow1 =
-        Math.sin(nx * 46 + ny * 38) * Math.cos(nx * 38 - ny * 46);
-      const furrow2 =
-        Math.sin(nx * 96 - ny * 82) * Math.cos(nx * 82 + ny * 96) * 0.55;
-      // Fine follicular pore pits
-      const poreGrid =
-        Math.sin(nx * 148 + Math.cos(ny * 32) * 1.8) *
-        Math.sin(ny * 148 - Math.sin(nx * 32) * 1.8);
-      const poreIndent = poreGrid > 0.72 ? -(poreGrid - 0.72) * 48 : 0;
-
-      const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
-      const grain = hash - Math.floor(hash) - 0.5;
-
-      const val = Math.max(
-        0,
-        Math.min(
-          255,
-          Math.round(128 + furrow1 * 11 + furrow2 * 8 + poreIndent + grain * 14)
-        )
-      );
-      const idx = (y * size + x) * 4;
-      data[idx] = val;
-      data[idx + 1] = val;
-      data[idx + 2] = val;
-      data[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(18, 18);
-  tex.needsUpdate = true;
-  return tex;
-}
-
-/**
- * Generates a high-resolution 512x512 photorealistic human eye texture
- * with an anti-aliased pupil, radial iris stroma fibers, iris crypts, collarette ring,
- * dark limbal ring, upper eyelid cast shadow, medial lacrimal caruncle warmth, and dual studio catchlights.
- */
-function createPhotorealisticEyeTexture(): THREE.CanvasTexture {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  const img = ctx.createImageData(size, size);
-  const data = img.data;
-
-  // Normalized radius in UV space where R_ball = 0.0126 maps to 0.50
-  // Iris radius = 0.0056m -> rNorm = 0.0056 / 0.0126 = 0.444
-  // Pupil radius = 0.00195m -> rNorm = 0.00195 / 0.0126 = 0.155
-  const rPupil = 0.152;
-  const rCollarette = 0.265;
-  const rIris = 0.442;
-
-  for (let py = 0; py < size; py++) {
-    // dy > 0 is upper eye, dy < 0 is lower eye
-    const dy = (0.5 - py / size) * 2.0;
-    for (let px = 0; px < size; px++) {
-      const dx = (px / size - 0.5) * 2.0;
-      const r = Math.hypot(dx, dy);
-      const angle = Math.atan2(dy, dx);
-
-      let R = 247;
-      let G = 244;
-      let B = 240;
-
-      if (r < rIris + 0.018) {
-        if (r < rPupil) {
-          // Deep velvet-black pupil with subtle sphincter transition
-          const edgeT = Math.max(0, (r - (rPupil - 0.018)) / 0.018);
-          R = Math.round(8 + edgeT * 28);
-          G = Math.round(9 + edgeT * 18);
-          B = Math.round(13 + edgeT * 12);
-        } else {
-          // Multi-layered human brown-amber iris with radial stroma fibers & crypts
-          const tIris = Math.min(1, (r - rPupil) / (rIris - rPupil));
-          const fiber1 = Math.sin(angle * 64 + Math.cos(r * 28) * 1.4);
-          const fiber2 = Math.cos(angle * 112 - Math.sin(r * 42) * 1.1);
-          const crypt = Math.sin(angle * 19 + 1.2) * Math.cos(r * 36);
-          const radialDetail = fiber1 * 0.48 + fiber2 * 0.32 + crypt * 0.20;
-
-          // Collarette ring highlight around rCollarette
-          const collarette = Math.exp(-Math.pow((r - rCollarette) / 0.048, 2));
-
-          // Base warm espresso-chestnut iris
-          let ir = 82 + collarette * 36 + radialDetail * 22 - tIris * 26;
-          let ig = 49 + collarette * 22 + radialDetail * 14 - tIris * 18;
-          let ib = 28 + collarette * 10 + radialDetail * 8 - tIris * 11;
-
-          // Dark limbal ring at outer edge of iris (tIris > 0.78)
-          if (tIris > 0.76) {
-            const limbalT = Math.min(1, (tIris - 0.76) / 0.24);
-            const limbalDark = 1 - limbalT * 0.68;
-            ir *= limbalDark;
-            ig *= limbalDark;
-            ib *= limbalDark;
-          }
-
-          // Smooth anti-aliased transition from iris to sclera
-          if (r > rIris - 0.012) {
-            const scleralBlend = Math.min(1, (r - (rIris - 0.012)) / 0.030);
-            ir = ir * (1 - scleralBlend) + 242 * scleralBlend;
-            ig = ig * (1 - scleralBlend) + 239 * scleralBlend;
-            ib = ib * (1 - scleralBlend) + 236 * scleralBlend;
-          }
-
-          R = Math.round(ir);
-          G = Math.round(ig);
-          B = Math.round(ib);
-        }
-      } else {
-        // Sclera with subtle peripheral vascular warmth and natural ambient curvature shading
-        const scleralDist = Math.min(1, (r - rIris) / 0.56);
-        const veinNoise =
-          Math.max(0, Math.sin(angle * 23 + r * 18) * Math.cos(angle * 37 - r * 24)) *
-          scleralDist;
-        R = Math.round(238 - scleralDist * 16 + veinNoise * 5);
-        G = Math.round(234 - scleralDist * 22 - veinNoise * 4);
-        B = Math.round(230 - scleralDist * 24 - veinNoise * 5);
-      }
-
-      // Natural upper-eyelid ambient occlusion & cast shadow across top of eye (dy > 0.04)
-      if (dy > 0.04) {
-        const lidShadow = Math.min(0.62, Math.pow((dy - 0.04) / 0.52, 1.25) * 0.68);
-        R = Math.round(R * (1 - lidShadow * 0.84));
-        G = Math.round(G * (1 - lidShadow * 0.88));
-        B = Math.round(B * (1 - lidShadow * 0.90));
-      }
-      // Subtle lower-lid tear meniscus warmth
-      if (dy < -0.28) {
-        const lowerT = Math.min(0.28, (-dy - 0.28) * 0.45);
-        R = Math.round(R * (1 - lowerT * 0.22));
-        G = Math.round(G * (1 - lowerT * 0.30));
-        B = Math.round(B * (1 - lowerT * 0.32));
-      }
-
-      // Primary crisp corneal window catchlight (upper-right of pupil)
-      const dCatch1 = Math.hypot((dx - 0.115) * 1.1, (dy - 0.125) * 0.95);
-      if (dCatch1 < 0.068) {
-        const c1 = Math.pow(1 - dCatch1 / 0.068, 0.55);
-        R = Math.round(R + (255 - R) * c1);
-        G = Math.round(G + (255 - G) * c1);
-        B = Math.round(B + (255 - B) * c1);
-      }
-
-      // Secondary soft lower-left corneal catchlight
-      const dCatch2 = Math.hypot(dx + 0.125, dy + 0.115);
-      if (dCatch2 < 0.036) {
-        const c2 = (1 - dCatch2 / 0.036) * 0.72;
-        R = Math.round(R + (255 - R) * c2);
-        G = Math.round(G + (255 - G) * c2);
-        B = Math.round(B + (255 - B) * c2);
-      }
-
-      const idx = (py * size + px) * 4;
-      data[idx] = Math.max(0, Math.min(255, R));
-      data[idx + 1] = Math.max(0, Math.min(255, G));
-      data[idx + 2] = Math.max(0, Math.min(255, B));
-      data[idx + 3] = 255;
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = true;
-  tex.needsUpdate = true;
-  return tex;
 }
 
 /**
@@ -1011,17 +820,17 @@ function enhanceAndColorHumanGeometry(geometry: THREE.BufferGeometry) {
   // --- STEP 5: Lifelike Multi-Chromophore Human Skin & Anatomical Feature Coloring ---
   const colors = new Float32Array(count * 3);
 
-  const cSkinBase = new THREE.Color('#cf8e6e');      // Rich warm natural human complexion (never chalky/washed out)
-  const cSkinLuminous = new THREE.Color('#e4b095');  // Soft warm golden-peach highlight
-  const cSkinContour = new THREE.Color('#995c43');   // Warm anatomical chiaroscuro contour
-  const cVascularRosy = new THREE.Color('#c75c4b');  // Natural living capillary warmth
-  const cSkinCrease = new THREE.Color('#864c38');    // Crisp palmar creases, joint folds & anatomical grooves
-  const cLipLine = new THREE.Color('#521e1b');
-  const cNipple = new THREE.Color('#854438');
-  const cAreola = new THREE.Color('#a56252');
-  const cNavel = new THREE.Color('#703d2e');
-  const cNailPlate = new THREE.Color('#ecc6bc');
-  const cNailLunula = new THREE.Color('#f6e4de');
+  const cSkinBase = new THREE.Color('#d8b0a1');      // Photorealistic natural fair-warm human complexion
+  const cSkinLuminous = new THREE.Color('#ecd2c6');  // Soft studio highlight on forehead, clavicles & pectorals
+  const cSkinContour = new THREE.Color('#a47a6e');   // Natural warm-taupe anatomical chiaroscuro contour
+  const cVascularRosy = new THREE.Color('#c8766d');  // Natural living capillary warmth (cheeks, nose, ears, palms)
+  const cSkinCrease = new THREE.Color('#8c5d52');    // Crisp palmar creases, joint folds & anatomical grooves
+  const cLipLine = new THREE.Color('#5a2624');
+  const cNipple = new THREE.Color('#975c57');
+  const cAreola = new THREE.Color('#b47d76');
+  const cNavel = new THREE.Color('#7a5047');
+  const cNailPlate = new THREE.Color('#ecc6be');
+  const cNailLunula = new THREE.Color('#f7e8e3');
 
   const tmp = new THREE.Color();
 
@@ -1394,13 +1203,13 @@ export const Human3DMeridianViewer: React.FC = () => {
     'all' | 'main' | 'extra_vessel' | 'special'
   >('all');
   // 4 Anatomical Modes:
-  // - 'skin_skeleton': Translucent real skin + Complete 206-bone 3D skeleton inside + Front-facing acupoints (Default!)
+  // - 'opaque_skin'  : 100% Solid photorealistic real human skin (Default — Acu Atlas 3D realism!)
+  // - 'skin_skeleton': Translucent real skin + Complete 206-bone 3D skeleton inside + Front-facing acupoints
   // - 'skeleton_only': Pure 206-bone 3D skeleton + Meridians & Acupoints
-  // - 'opaque_skin'  : 100% Solid opaque real skin (no see-through)
   // - 'xray_all'     : Full see-through skin + 3D skeleton + All front & back meridians/acupoints
   const [anatomicalMode, setAnatomicalMode] = useState<
     'skin_skeleton' | 'skeleton_only' | 'opaque_skin' | 'xray_all'
-  >('skin_skeleton');
+  >('opaque_skin');
   const [showSearchModal, setShowSearchModal] = useState<boolean>(false);
   const [showMenuDrawer, setShowMenuDrawer] = useState<boolean>(false);
   const [showToolPopover, setShowToolPopover] = useState<boolean>(false);
@@ -1822,41 +1631,41 @@ export const Human3DMeridianViewer: React.FC = () => {
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 0.96;
+    renderer.toneMappingExposure = 1.03;
     renderer.shadowMap.enabled = false;
     mountRef.current.appendChild(renderer.domElement);
     rendererRef.current = renderer;
 
-    // Studio PMREM reflection environment for realistic biological wet clearcoat & osteological sheen
+    // Studio PMREM reflection environment for realistic sebaceous pore highlights & corneal catchlights
     const pmremGenerator = new THREE.PMREMGenerator(renderer);
     const roomEnv = new RoomEnvironment();
     const envRenderTarget = pmremGenerator.fromScene(roomEnv, 0.04);
     scene.environment = envRenderTarget.texture;
-    scene.environmentIntensity = 0.56;
+    scene.environmentIntensity = 0.50;
     roomEnv.dispose();
     pmremGenerator.dispose();
 
-    // 4. Balanced Sculpting Studio Lighting Rig (Crisp depth & rich warm tones without chalky washout)
-    const ambientLight = new THREE.AmbientLight(0xffeadd, 0.28);
+    // 4. Photorealistic Portrait & Medical-Atlas 3-Point Studio Lighting Rig
+    const ambientLight = new THREE.AmbientLight(0xfff4ee, 0.24);
     scene.add(ambientLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xfff1e8, 0x2c201e, 0.38);
+    const hemiLight = new THREE.HemisphereLight(0xfff6f2, 0x4b3f42, 0.52);
     hemiLight.position.set(0, 3.5, 0);
     scene.add(hemiLight);
 
-    // Primary Key Light from top-right-front
-    const keyLight = new THREE.DirectionalLight(0xfff5ec, 1.24);
-    keyLight.position.set(1.9, 2.6, 2.5);
+    // Primary Studio Softbox Key Light (upper-front-right: brings out T-zone micro-pore specular sparkle)
+    const keyLight = new THREE.DirectionalLight(0xfff7f2, 1.38);
+    keyLight.position.set(1.7, 2.5, 2.6);
     scene.add(keyLight);
 
-    // Soft Fill Light from left
-    const fillLight = new THREE.DirectionalLight(0xd9beb4, 0.34);
-    fillLight.position.set(-2.4, 1.0, 1.6);
+    // Cool-Neutral Studio Fill Light (left: warm/cool contrast & realistic shadow depth)
+    const fillLight = new THREE.DirectionalLight(0xdce2f0, 0.48);
+    fillLight.position.set(-2.4, 1.2, 1.8);
     scene.add(fillLight);
 
-    // Back Key Light so Posterior View is equally crisp and sculpted
-    const backKeyLight = new THREE.DirectionalLight(0xfff2e6, 1.08);
-    backKeyLight.position.set(-1.2, 2.3, -2.8);
+    // Sculpting Rim / Back Key Light (illuminates posterior scapulae/back & ear/shoulder rim translucency)
+    const backKeyLight = new THREE.DirectionalLight(0xffeee6, 1.06);
+    backKeyLight.position.set(-1.0, 2.2, -2.7);
     scene.add(backKeyLight);
 
     // 5. Full-Viewport Smooth OrbitControls (rotation, pinch-zoom & pan always enabled inside the 3D studio)
@@ -1887,6 +1696,7 @@ export const Human3DMeridianViewer: React.FC = () => {
     const skeletonGroup = buildCompleteAnatomicalSkeleton3D(() => {
       needsRenderRef.current = true;
     });
+    skeletonGroup.visible = false;
     skeletonGroupRef.current = skeletonGroup;
     scene.add(skeletonGroup);
 
@@ -1922,8 +1732,9 @@ export const Human3DMeridianViewer: React.FC = () => {
     needleRigRef.current = needleRig;
     scene.add(needleRig.group);
 
-    // 7. Load Real MakeHuman GLB Mesh (`/models/human-learning.glb`) with Depth Pre-pass + PBR Skin Material
-    const bumpTex = createHighDefSkinBumpTexture();
+    // 7. Load Real MakeHuman GLB Mesh (`/models/human-learning.glb`) with Photorealistic Triplanar PBR Skin
+    const maxAniso = renderer.capabilities.getMaxAnisotropy();
+    const skinDetailTex = createPhotorealisticSkinDetailTexture(maxAniso);
     const skinDepthMat = new THREE.MeshBasicMaterial({
       colorWrite: false,
       depthWrite: true,
@@ -1935,182 +1746,22 @@ export const Human3DMeridianViewer: React.FC = () => {
     });
     skinDepthMaterialRef.current = skinDepthMat;
 
-    const skinMat = new THREE.MeshPhysicalMaterial({
-      vertexColors: true,
-      bumpMap: bumpTex,
-      bumpScale: 0.00095,
-      roughnessMap: bumpTex,
-      roughness: 0.54,
-      metalness: 0.0,
-      clearcoat: 0.04,
-      clearcoatRoughness: 0.54,
-      reflectivity: 0.36,
-      envMapIntensity: 0.30,
-      sheen: 0.16,
-      sheenRoughness: 0.60,
-      sheenColor: new THREE.Color('#f0b69c'),
-      transparent: true,
-      opacity: 0.52,
-      depthWrite: false,
-      depthTest: true,
-      depthFunc: THREE.LessEqualDepth,
-      side: THREE.FrontSide,
-      polygonOffset: true,
-      polygonOffsetFactor: 1.2,
-      polygonOffsetUnits: 1.2,
-    });
-    // Per-Pixel Even Lips, Natural Soft Eyebrows, Lash Lines & Compact Male Areola + Rich Dermal SSS
-    skinMat.onBeforeCompile = (shader) => {
-      shader.vertexShader = shader.vertexShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          varying vec3 vBodyPos;
-          `
-        )
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
-          vBodyPos = position;
-          `
-        );
-
-      shader.fragmentShader = shader.fragmentShader
-        .replace(
-          '#include <common>',
-          `#include <common>
-          varying vec3 vBodyPos;
-          `
-        )
-        .replace(
-          '#include <color_fragment>',
-          `#include <color_fragment>
-          float fAbsX = abs(vBodyPos.x);
-          float fLipMask = 0.0;
-          float fUpperLipMask = 0.0;
-
-          // 1. Per-pixel EVEN-TONED natural lips reaching cleanly to both corners (zero corner triangles or stripes)
-          if (vBodyPos.y > 1.628 && vBodyPos.y < 1.653 && vBodyPos.z > 0.145 && fAbsX < 0.030) {
-            float xNorm = clamp(fAbsX / 0.0272, 0.0, 1.0);
-            // Aligned with actual GLB mouth seam: 1.6406 center -> 1.6416 mid -> 1.6412 corner
-            float lipSeamY = 1.6406 + 0.0010 * pow(clamp(fAbsX / 0.018, 0.0, 1.0), 1.8) - 0.0004 * smoothstep(0.018, 0.0272, fAbsX);
-            float cupidBowY = 1.6480 - 0.0010 * exp(-pow(fAbsX / 0.0032, 2.0)) + 0.0013 * exp(-pow((fAbsX - 0.0065) / 0.0048, 2.0)) - 0.0068 * pow(xNorm, 2.35);
-            float lowerBorderY = 1.6335 + 0.0077 * pow(xNorm, 2.15);
-
-            float xLipFade = smoothstep(0.0276, 0.0235, fAbsX);
-            float upperIn = smoothstep(lipSeamY - 0.0005, lipSeamY + 0.0004, vBodyPos.y) * smoothstep(cupidBowY + 0.0009, cupidBowY - 0.0009, vBodyPos.y) * xLipFade;
-            float lowerIn = smoothstep(lowerBorderY - 0.0010, lowerBorderY + 0.0010, vBodyPos.y) * smoothstep(lipSeamY + 0.0005, lipSeamY - 0.0004, vBodyPos.y) * xLipFade;
-
-            // Rich, natural rose-terracotta lip tone (never chalky or pale)
-            vec3 evenLipTone = vec3(0.62, 0.27, 0.26);
-            float totalLip = clamp(upperIn + lowerIn, 0.0, 1.0);
-            diffuseColor.rgb = mix(diffuseColor.rgb, evenLipTone, totalLip * 0.88);
-
-            // Delicate, crisp closed mouth parting line
-            float seamDist = abs(vBodyPos.y - lipSeamY);
-            float seamLine = exp(-pow(seamDist / 0.00055, 2.0)) * smoothstep(0.0268, 0.0205, fAbsX);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.34, 0.13, 0.13), seamLine * 0.72);
-
-            float cornerDimple = exp(-pow((fAbsX - 0.0265) / 0.0022, 2.0) - pow((vBodyPos.y - 1.6412) / 0.0018, 2.0));
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.80, cornerDimple * 0.56);
-
-            fLipMask = totalLip;
-            fUpperLipMask = upperIn;
-          }
-
-          // 2. Crisp, natural per-pixel eyebrows
-          if (vBodyPos.y > 1.724 && vBodyPos.y < 1.747 && vBodyPos.z > 0.140 && fAbsX > 0.010 && fAbsX < 0.058) {
-            float bT = (fAbsX - 0.0125) / 0.0435;
-            if (bT >= -0.05 && bT <= 1.05) {
-              float bClamp = clamp(bT, 0.0, 1.0);
-              float browY = 1.7338 + 0.0028 * sin(bClamp * 2.5) - 0.0034 * pow(max(0.0, bClamp - 0.62) / 0.38, 1.7);
-              float browHalfH = 0.0035 * (1.0 - 0.50 * pow(bClamp, 1.5)) * smoothstep(-0.04, 0.15, bT) * smoothstep(1.04, 0.86, bT);
-              float dBrow = abs(vBodyPos.y - browY);
-              if (dBrow < browHalfH && browHalfH > 0.0003) {
-                float browFalloff = smoothstep(browHalfH, browHalfH * 0.18, dBrow);
-                float softGrain = 0.88 + 0.12 * (0.5 + 0.5 * sin(fAbsX * 1200.0 + sin(vBodyPos.y * 1900.0) * 1.3));
-                float browDensity = browFalloff * softGrain;
-                diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.09, 0.07), browDensity * 0.78);
-              }
-            }
-          }
-
-          // 3. Per-pixel crisp upper/lower eyelash lines & supratarsal double-eyelid fold
-          if (vBodyPos.y > 1.706 && vBodyPos.y < 1.729 && vBodyPos.z > 0.144 && fAbsX > 0.018 && fAbsX < 0.052) {
-            float dxE = fAbsX - 0.0345;
-            float dyE = vBodyPos.y - 1.7158;
-            float eRad = length(vec2(dxE / 0.0136, dyE / 0.0055));
-            if (eRad >= 0.65 && eRad <= 1.24) {
-              float lashAng = atan(dyE, dxE);
-              float lashTick = 0.82 + 0.18 * sin(lashAng * 56.0);
-              float rimWeight = smoothstep(1.24, 0.96, eRad) * smoothstep(0.65, 0.84, eRad);
-              float upperOrLower = dyE > 0.0 ? 0.88 : 0.46;
-              diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.05, 0.04), rimWeight * upperOrLower * lashTick);
-            }
-            if (dyE > 0.0058 && dyE < 0.0102 && abs(dxE) < 0.0145) {
-              float foldY = 0.0078 - pow(dxE / 0.014, 2.0) * 0.0016;
-              float dFold = abs(dyE - foldY);
-              float foldLine = exp(-pow(dFold / 0.00075, 2.0)) * smoothstep(0.0145, 0.010, abs(dxE));
-              diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.72, foldLine * 0.65);
-            }
-          }
-
-          // 4. Compact, neat male areola & papilla ([±0.092, 1.334] on flattened chest)
-          if (vBodyPos.y > 1.318 && vBodyPos.y < 1.350 && vBodyPos.z > 0.135 && fAbsX > 0.076 && fAbsX < 0.108) {
-            float dNip = length(vec2(fAbsX - 0.092, vBodyPos.y - 1.334));
-            float areolaMask = smoothstep(0.0092, 0.0050, dNip);
-            float papillaMask = smoothstep(0.0034, 0.0012, dNip);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.36, 0.31), areolaMask * 0.64);
-            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.49, 0.25, 0.21), papillaMask * 0.70);
-          }
-          `
-        )
-        .replace(
-          '#include <roughnessmap_fragment>',
-          `#include <roughnessmap_fragment>
-          roughnessFactor = mix(roughnessFactor, min(roughnessFactor, 0.42), fLipMask);
-          `
-        )
-        .replace(
-          '#include <lights_fragment_end>',
-          `#include <lights_fragment_end>
-          vec3 sssViewDir = normalize(vViewPosition);
-          float sssNoV = clamp(dot(geometryNormal, sssViewDir), 0.0, 1.0);
-          float sssLum = dot(reflectedLight.directDiffuse, vec3(0.333));
-          float terminatorBand = smoothstep(0.01, 0.38, sssLum) * (1.0 - smoothstep(0.38, 0.88, sssLum));
-          vec3 dermalScatter = vec3(0.88, 0.26, 0.16) * diffuseColor.rgb * (terminatorBand * 0.28 + 0.03);
-          float grazingSheen = pow(1.0 - sssNoV, 2.8) * 0.06;
-          reflectedLight.directDiffuse += dermalScatter;
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.02, 0.90, 0.82) * grazingSheen;
-          // Gentle chin-bounce fill on downward-facing upper lip without bleaching tone
-          reflectedLight.indirectDiffuse += diffuseColor.rgb * (0.10 * fUpperLipMask);
-          `
-        )
-        .replace(
-          '#include <opaque_fragment>',
-          `if (diffuseColor.a < 0.99) {
-            float rimPresence = pow(1.0 - clamp(dot(geometryNormal, normalize(vViewPosition)), 0.0, 1.0), 1.55);
-            diffuseColor.a = clamp(diffuseColor.a * 0.72 + rimPresence * 0.44, 0.24, 0.86);
-          }
-          #include <opaque_fragment>`
-        );
-    };
-    skinMat.customProgramCacheKey = () => 'lifelike_dermal_sss_physical_v8';
+    const skinMat = createPhotorealisticSkinMaterial(skinDetailTex);
     skinMaterialRef.current = skinMat;
 
-    // Dedicated glossy corneal tear-film material for the 3D Eyeballs with 512x512 photorealistic iris texture
-    const eyeTex = createPhotorealisticEyeTexture();
+    // Dedicated glossy corneal tear-film material for the 3D Eyeballs with 512x512 studio iris texture
+    const eyeTex = createLifelikeStudioEyeTexture(maxAniso);
     const eyeballMat = new THREE.MeshPhysicalMaterial({
       map: eyeTex,
       vertexColors: true,
-      roughness: 0.06,
+      roughness: 0.05,
       metalness: 0.0,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      reflectivity: 0.9,
-      transparent: true,
-      opacity: 0.88,
-      depthWrite: false,
+      clearcoatRoughness: 0.02,
+      reflectivity: 0.95,
+      transparent: false,
+      opacity: 1.0,
+      depthWrite: true,
       depthTest: true,
       depthFunc: THREE.LessEqualDepth,
       side: THREE.FrontSide,
@@ -2670,7 +2321,7 @@ export const Human3DMeridianViewer: React.FC = () => {
       organsRig.dispose();
       cunGuidesRig.dispose();
       needleRig.dispose();
-      bumpTex.dispose();
+      skinDetailTex.dispose();
       eyeTex.dispose();
       envRenderTarget.dispose();
       renderer.dispose();
@@ -3177,13 +2828,13 @@ export const Human3DMeridianViewer: React.FC = () => {
   );
 
   return (
-    <div className="w-full rounded-2xl overflow-hidden border border-slate-300 shadow-2xl flex flex-col select-none bg-[#a89c9f]">
-      {/* Main 3D Studio Viewport (Rich studio backdrop for crisp skin, skeleton & viscera contrast) */}
+    <div className="w-full rounded-2xl overflow-hidden border border-slate-300 shadow-2xl flex flex-col select-none bg-[#aba0a5]">
+      {/* Main 3D Studio Viewport (Neutral mauve-taupe medical studio backdrop matching Acu Atlas 3D) */}
       <div
         className="relative w-full h-[640px] sm:h-[750px] overflow-hidden"
         style={{
           background:
-            'radial-gradient(circle at 50% 38%, #c9bdbf 0%, #a5989b 52%, #7a6e71 100%)',
+            'radial-gradient(circle at 50% 35%, #cbc0c5 0%, #aba0a5 55%, #8b8086 100%)',
         }}
       >
         {/* Three.js Canvas Mount */}

@@ -1,10 +1,24 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { HERBAL_MATERIA, Herb } from '../data/herbalMateria';
-import { Search, BookCheck, ShieldAlert, Scale, Filter, BookOpen } from 'lucide-react';
+import { Search, BookCheck, ShieldAlert, Scale, Filter, BookOpen, Plus, Check, ArrowRight } from 'lucide-react';
 import { HerbalVisualCard, getHerbVisualSpec } from './HerbalVisualCard';
+import { addHerbToPrescriptionDraft } from '../utils/clinicalStorage';
 
-export const HerbalMateriaModule: React.FC = () => {
+interface HerbalMateriaModuleProps {
+  initialSearch?: string;
+  initialEntityId?: string;
+  deepLinkNonce?: number;
+  onOpenPrescriptionStudio?: () => void;
+}
+
+export const HerbalMateriaModule: React.FC<HerbalMateriaModuleProps> = ({
+  initialSearch,
+  initialEntityId,
+  deepLinkNonce,
+  onOpenPrescriptionStudio
+}) => {
   const [selectedHerb, setSelectedHerb] = useState<Herb | null>(null);
+  const [addedHerbId, setAddedHerbId] = useState<string | null>(null);
 
   const handleSelectHerb = (herb: Herb) => {
     setSelectedHerb((prev) => (prev?.id === herb.id ? null : herb));
@@ -12,6 +26,42 @@ export const HerbalMateriaModule: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const [visibleLimit, setVisibleLimit] = useState<number>(48);
+
+  useEffect(() => {
+    if (!deepLinkNonce) return;
+    setSelectedCategory('ALL');
+    setVisibleLimit(48);
+    if (initialEntityId) {
+      const found = HERBAL_MATERIA.find((h) => h.id === initialEntityId);
+      if (found) {
+        setSelectedHerb(found);
+        setSearchQuery(found.vietnameseName);
+        return;
+      }
+    }
+    if (initialSearch) {
+      setSearchQuery(initialSearch);
+    }
+  }, [initialSearch, initialEntityId, deepLinkNonce]);
+
+  const handleAddHerbToDraft = (herb: Herb) => {
+    const nums = herb.dosageGram.match(/\d+/g);
+    const grams = nums && nums.length >= 2
+      ? Math.round((parseInt(nums[0], 10) + parseInt(nums[1], 10)) / 2)
+      : nums && nums.length === 1
+        ? Math.max(3, Math.min(30, parseInt(nums[0], 10)))
+        : 10;
+    addHerbToPrescriptionDraft({
+      name: herb.vietnameseName,
+      pinyin: herb.pinyinName,
+      grams,
+      role: 'Thần',
+      nature: herb.properties.nature,
+      defaultDosage: herb.dosageGram
+    });
+    setAddedHerbId(herb.id);
+    setTimeout(() => setAddedHerbId((prev) => (prev === herb.id ? null : prev)), 3000);
+  };
 
   // Extract unique categories from HERBAL_MATERIA database sorted strictly by chapter 1..19
   const categoriesList = useMemo(() => {
@@ -334,8 +384,44 @@ export const HerbalMateriaModule: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="mt-4 pt-3 border-t border-slate-100 flex justify-end">
+                      <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleAddHerbToDraft(herb);
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0F3D2E] hover:bg-[#15523E] text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+                          >
+                            {addedHerbId === herb.id ? (
+                              <>
+                                <Check className="w-3.5 h-3.5 text-amber-300" />
+                                <span>Đã thêm vào Thang Thuốc</span>
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="w-3.5 h-3.5" />
+                                <span>Thêm vào Thang Thuốc &amp; Kiểm Tra Tương Tác</span>
+                              </>
+                            )}
+                          </button>
+                          {addedHerbId === herb.id && onOpenPrescriptionStudio && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onOpenPrescriptionStudio();
+                              }}
+                              className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-semibold cursor-pointer"
+                            >
+                              <span>Mở Trạm Kê Đơn</span>
+                              <ArrowRight className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                        </div>
                         <button
+                          type="button"
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedHerb(null);
